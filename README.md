@@ -51,11 +51,6 @@
 
 ## Descripción
 
-<<<<<<< HEAD
-> **Demo en vivo:** [subjectsupport-latammvp-production.up.railway.app](https://subjectsupport-latammvp-production.up.railway.app/)
-=======
-
->>>>>>> 4380e8862c08052d6f77557f7c80ad7659926d3c
 
 **ApruebaYA** es una plataforma web que conecta a estudiantes universitarios ecuatorianos con tutores académicos calificados, permitiendo agendar clases en línea y generar simulacros de examen personalizados a partir del material visto en cada sesión.
 
