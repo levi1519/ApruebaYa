@@ -18,7 +18,11 @@
 </p>
 
 <p>
+<<<<<<< HEAD
   <img src="https://img.shields.io/badge/Estado-Completado-green" alt="Estado: completado">
+=======
+  <img src="https://img.shields.io/badge/Estado-En%20desarrollo-yellow" alt="Estado: en desarrollo">
+>>>>>>> 4380e8862c08052d6f77557f7c80ad7659926d3c
   <img src="https://img.shields.io/badge/Licencia-Uso%20académico-lightgrey" alt="Licencia de uso académico">
 </p>
 
@@ -47,7 +51,11 @@
 
 ## Descripción
 
+<<<<<<< HEAD
 > **Demo en vivo:** [subjectsupport-latammvp-production.up.railway.app](https://subjectsupport-latammvp-production.up.railway.app/)
+=======
+
+>>>>>>> 4380e8862c08052d6f77557f7c80ad7659926d3c
 
 **ApruebaYA** es una plataforma web que conecta a estudiantes universitarios ecuatorianos con tutores académicos calificados, permitiendo agendar clases en línea y generar simulacros de examen personalizados a partir del material visto en cada sesión.
 
@@ -111,8 +119,13 @@ El acceso a la plataforma está restringido geográficamente a Ecuador: el siste
   </tr>
   <tr>
     <td>Base de datos</td>
+<<<<<<< HEAD
     <td><img src="https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL"></td>
     <td>Persistencia de datos, alojada en Supabase y gestionada con <code>dj-database-url</code></td>
+=======
+    <td><img src="https://img.shields.io/badge/PostgreSQL-Producción-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL"> <img src="https://img.shields.io/badge/SQLite-Desarrollo-003B57?logo=sqlite&logoColor=white" alt="SQLite"></td>
+    <td>Persistencia de datos, gestionada con <code>dj-database-url</code></td>
+>>>>>>> 4380e8862c08052d6f77557f7c80ad7659926d3c
   </tr>
   <tr>
     <td>Despliegue</td>
@@ -146,8 +159,13 @@ El acceso a la plataforma está restringido geográficamente a Ecuador: el siste
   </tr>
   <tr>
     <td>Videoconferencia</td>
+<<<<<<< HEAD
     <td><img src="https://img.shields.io/badge/Google%20Meet-external-4285F4?logo=googlemeet&logoColor=white" alt="Google Meet"></td>
     <td>Enlace de Google Meet generado por el tutor, validado por dominio (<code>meet.google.com</code>)</td>
+=======
+    <td><img src="https://img.shields.io/badge/Google%20Meet%20%2F%20Zoom-external-4285F4?logo=googlemeet&logoColor=white" alt="Google Meet / Zoom"></td>
+    <td>Enlace externo generado por el tutor</td>
+>>>>>>> 4380e8862c08052d6f77557f7c80ad7659926d3c
   </tr>
 </table>
 
@@ -158,7 +176,11 @@ Antes de instalar el proyecto, verifica que cuentas con lo siguiente:
 - Python 3.12 o superior
 - pip (gestor de paquetes de Python)
 - Git
+<<<<<<< HEAD
 - Acceso a una base de datos PostgreSQL (el proyecto usa Supabase tanto en desarrollo como en producción; no requiere PostGIS ni GDAL)
+=======
+- Una base de datos PostgreSQL (opcional en desarrollo; SQLite se usa por defecto cuando `DEBUG=True`)
+>>>>>>> 4380e8862c08052d6f77557f7c80ad7659926d3c
 - Una clave de API de [ipgeolocation.io](https://ipgeolocation.io/) si se desea probar la restricción geográfica
 - Node.js **no** es necesario; el frontend se sirve directamente desde las plantillas de Django
 
@@ -202,7 +224,10 @@ DEBUG=True
 SECRET_KEY=clave-secreta-de-al-menos-50-caracteres
 ALLOWED_HOSTS=localhost,127.0.0.1
 SKIP_GEO_CHECK=True
+<<<<<<< HEAD
 DATABASE_URL=postgresql://usuario:password@host:5432/nombre_bd
+=======
+>>>>>>> 4380e8862c08052d6f77557f7c80ad7659926d3c
 ```
 
 Consulta la tabla completa de [variables de entorno](#variables-de-entorno) para producción y funcionalidades opcionales (correo, IA, almacenamiento).
@@ -229,7 +254,11 @@ La aplicación queda disponible en `http://127.0.0.1:8000/`.
 
 </details>
 
+<<<<<<< HEAD
 > **Nota:** en desarrollo local no es necesario instalar GDAL ni PostGIS; el proyecto se conecta a PostgreSQL (Supabase) tanto en desarrollo como en producción a través de `DATABASE_URL`.
+=======
+> **Nota:** en desarrollo local no es necesario instalar GDAL ni PostGIS; el proyecto usa SQLite por defecto cuando `DEBUG=True`.
+>>>>>>> 4380e8862c08052d6f77557f7c80ad7659926d3c
 
 ### Variables de entorno
 
@@ -238,7 +267,11 @@ La aplicación queda disponible en `http://127.0.0.1:8000/`.
 | `SECRET_KEY` | Clave secreta de Django | Sí |
 | `DEBUG` | Activa el modo desarrollo | Sí |
 | `ALLOWED_HOSTS` | Hosts permitidos, separados por coma | Sí en producción |
+<<<<<<< HEAD
 | `DATABASE_URL` | Cadena de conexión a PostgreSQL (Supabase) | Sí |
+=======
+| `DATABASE_URL` | Cadena de conexión a PostgreSQL | Sí en producción |
+>>>>>>> 4380e8862c08052d6f77557f7c80ad7659926d3c
 | `CSRF_TRUSTED_ORIGINS` | Orígenes de confianza para CSRF | Sí en producción |
 | `SKIP_GEO_CHECK` | Omite la verificación geográfica (solo desarrollo) | No |
 | `IPGEOLOCATION_API_KEY` | Clave de API para geolocalización por IP | No |
@@ -246,8 +279,12 @@ La aplicación queda disponible en `http://127.0.0.1:8000/`.
 | `AI_PROXY_PUBLIC_URL` | URL pública del microservicio `ai_proxy`, usada por el navegador | No |
 | `INTERNAL_API_SECRET` | Secreto compartido entre Django y `ai_proxy` | No |
 | `DJANGO_PUBLIC_URL` | URL pública de Django, usada por `ai_proxy` para callbacks | No |
+<<<<<<< HEAD
 | `DEEPSEEK_API_KEY` | Clave de API del proveedor de IA (DeepSeek) usado en simulacros | No |
 | `GROK_API_KEY` | Clave de API del proveedor de IA (Grok) usado en simulacros | No |
+=======
+| `DEEPSEEK_API_KEY` | Clave de API del proveedor de IA usado en simulacros | No |
+>>>>>>> 4380e8862c08052d6f77557f7c80ad7659926d3c
 | `ANYMAIL_RESEND_API_KEY` | Clave de API de Resend para correo transaccional | No |
 | `SUPABASE_S3_KEY_ID` / `SUPABASE_S3_SECRET` / `SUPABASE_S3_BUCKET` / `SUPABASE_S3_URL` | Credenciales de almacenamiento S3 compatible (Supabase) | No |
 
@@ -337,4 +374,8 @@ Este repositorio corresponde a un trabajo de titulación individual, por lo que 
 
 ## Licencia
 
+<<<<<<< HEAD
 Este proyecto se desarrolla con fines académicos como parte de un trabajo de titulación (estudio de caso) y no cuenta, al momento, con un archivo de licencia formal en el repositorio. Todos los derechos sobre el código quedan reservados a su autor salvo que se indique lo contrario. Si el proyecto será publicado o reutilizado fuera del ámbito académico, se recomienda añadir un archivo `LICENSE` explícito (por ejemplo, MIT o Apache 2.0) antes de su distribución.
+=======
+Este proyecto se desarrolla con fines académicos como parte de un trabajo de titulación (estudio de caso) y no cuenta, al momento, con un archivo de licencia formal en el repositorio. Todos los derechos sobre el código quedan reservados a su autor salvo que se indique lo contrario. Si el proyecto será publicado o reutilizado fuera del ámbito académico, se recomienda añadir un archivo `LICENSE` explícito (por ejemplo, MIT o Apache 2.0) antes de su distribución.
+>>>>>>> 4380e8862c08052d6f77557f7c80ad7659926d3c
