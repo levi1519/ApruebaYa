@@ -1,0 +1,27 @@
+/* Shared theme for the 403/404/500 error pages.
+   Each page picks its accent via a body class (error-403 / error-500);
+   404 uses the default primary accent. */
+[data-bs-theme="dark"] {
+  --ay-bg: hsl(222,40%,10%);
+  --ay-surface: hsl(222,38%,13%);
+  --ay-border: rgba(255,255,255,0.08);
+  --ay-text: hsl(215,20%,90%);
+  --ay-text-muted: hsl(215,15%,55%);
+  --ay-primary: hsl(217,91%,60%);
+  --ay-secondary: hsl(48,96%,53%);
+  --ay-danger: hsl(0,84%,60%);
+}
+[data-bs-theme="light"] {
+  --ay-bg: hsl(220,25%,92%);
+  --ay-surface: hsl(220,20%,97%);
+  --ay-border: rgba(0,0,0,0.08);
+  --ay-text: hsl(222,30%,15%);
+  --ay-text-muted: hsl(222,15%,45%);
+  --ay-primary: hsl(217,91%,50%);
+  --ay-secondary: hsl(48,96%,45%);
+  --ay-danger: hsl(0,72%,50%);
+}
+body { background:var(--ay-bg);color:var(--ay-text);min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif; }
+.error-num { font-size:7rem;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;color:var(--error-accent,var(--ay-primary));line-height:1; }
+body.error-403 { --error-accent: var(--ay-secondary); }
+body.error-500 { --error-accent: var(--ay-danger); }

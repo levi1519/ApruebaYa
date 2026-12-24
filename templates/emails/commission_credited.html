@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comisión acreditada - ApruebaYA</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-color: #1A1A2E;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      padding: 40px 20px;
+    }
+    .wrapper { max-width: 560px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, #6C63FF 0%, #FF6584 100%);
+      border-radius: 16px 16px 0 0;
+      padding: 36px 40px;
+      text-align: center;
+    }
+    .header-logo {
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+    .header-tagline {
+      color: rgba(255,255,255,0.85);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .body {
+      background-color: #16213E;
+      border-left: 1px solid rgba(108,99,255,0.3);
+      border-right: 1px solid rgba(108,99,255,0.3);
+      padding: 40px 40px 32px;
+    }
+    .greeting {
+      font-size: 20px;
+      font-weight: 700;
+      color: #E0E0E0;
+      margin-bottom: 16px;
+    }
+    .text {
+      font-size: 15px;
+      color: #8892A4;
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+    .amount-box {
+      background: #1A1A2E;
+      border: 2px solid rgba(108,99,255,0.5);
+      border-radius: 12px;
+      text-align: center;
+      padding: 28px 20px;
+      margin-bottom: 28px;
+    }
+    .amount-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #8892A4;
+      margin-bottom: 8px;
+    }
+    .amount-value {
+      font-size: 36px;
+      font-weight: 800;
+      color: #43D9AD;
+    }
+    .card-info {
+      background: rgba(108,99,255,0.1);
+      border: 1px solid rgba(108,99,255,0.25);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+    }
+    .card-info p {
+      font-size: 14px;
+      color: #E0E0E0;
+      margin-bottom: 4px;
+    }
+    .card-info .card-number {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #6C63FF;
+      font-family: 'Courier New', monospace;
+    }
+    .card-info .card-holder {
+      font-size: 13px;
+      color: #8892A4;
+    }
+    .disclaimer {
+      background: rgba(255,101,132,0.12);
+      border-left: 3px solid #FF6584;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin-bottom: 28px;
+    }
+    .disclaimer p {
+      font-size: 13px;
+      color: #FF6584;
+      line-height: 1.6;
+    }
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      margin: 28px 0;
+    }
+    .help-text {
+      font-size: 13px;
+      color: #8892A4;
+      line-height: 1.6;
+    }
+    .footer {
+      background-color: #0F0F1A;
+      border: 1px solid rgba(108,99,255,0.2);
+      border-top: none;
+      border-radius: 0 0 16px 16px;
+      padding: 24px 40px;
+      text-align: center;
+    }
+    .footer p {
+      font-size: 12px;
+      color: #8892A4;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <div class="header-logo">🎓 ApruebaYA</div>
+      <div class="header-tagline">Conectando estudiantes y tutores en América Latina</div>
+    </div>
+
+    <div class="body">
+      <p class="greeting">¡Hola, {{ tutor_name }}! 👋</p>
+      <p class="text">
+        ¡Buenas noticias! Tu comisión por la sesión de
+        <strong style="color:#6C63FF;">{{ session_subject }}</strong>
+        del <strong>{{ session_date|date:"d/m/Y" }}</strong> ha sido acreditada.
+      </p>
+
+      <div class="amount-box">
+        <p class="amount-label">Monto acreditado</p>
+        <p class="amount-value">${{ amount }}</p>
+      </div>
+
+      <div class="card-info">
+        <p>Destino:</p>
+        <p class="card-number">{{ masked_account }}</p>
+        <p class="card-holder">Cuenta {{ account_type }}</p>
+        {% if bank_name %}
+        <p class="card-holder">{{ bank_name }}</p>
+        {% endif %}
+        {% if account_holder %}
+        <p class="card-holder">{{ account_holder }}</p>
+        {% endif %}
+      </div>
+
+      <div class="disclaimer">
+        <p>
+          🧪 <strong>Transacción simulada:</strong> Este es un crédito ficticio.
+          No se ha realizado ningún movimiento de dinero real.
+          La plataforma opera con fondos simulados con fines educativos.
+        </p>
+      </div>
+
+      <hr class="divider">
+
+      <p class="help-text">
+        Puedes ver el detalle de tus comisiones en tu panel de tutor.
+        Si tienes alguna pregunta, contáctanos respondiendo a este correo.
+      </p>
+    </div>
+
+    <div class="footer">
+      <p>© 2025 ApruebaYA. Todos los derechos reservados.</p>
+      <p style="margin-top:6px;">
+        Este es un correo automático, por favor no respondas directamente a este mensaje.
+      </p>
+    </div>
+  </div>
+</body>
+</html>

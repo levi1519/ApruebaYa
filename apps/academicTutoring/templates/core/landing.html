@@ -1,0 +1,84 @@
+{% extends "landing_base.html" %}
+
+{% block title %}ApruebaYA - Encuentra tu Tutor Perfecto{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section style="padding:80px 0;background:var(--ay-surface-2);border-bottom:1px solid var(--ay-border);">
+  <div class="container text-center">
+    <h1 class="display-3 fw-bold mb-4" style="font-family:var(--font-display);color:var(--ay-text);letter-spacing:-0.5px;">Bienvenido a ApruebaYA</h1>
+    <p class="lead mb-3" style="color:var(--ay-text-muted);font-weight:500;">Conectamos estudiantes con tutores apasionados</p>
+    <p class="mb-0" style="color:var(--ay-text-muted);">Experiencias de aprendizaje personalizadas para alcanzar tus metas</p>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="row g-4 mb-5">
+    <div class="col-md-6">
+      <div class="text-center p-4 rounded-3 h-100" style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+        <div class="d-inline-flex align-items-center justify-content-center fs-1 mb-3" style="width:72px;height:72px;border-radius:50%;background:var(--ay-primary-20);border:1px solid var(--ay-primary);">
+          🎓
+        </div>
+        <h3 class="mb-3" style="font-family:var(--font-display);color:var(--ay-text);">Soy Estudiante</h3>
+        <p class="text-muted-ay mb-4">
+          ¿Necesitas ayuda con tus estudios? Encuentra el tutor perfecto para ti.
+        </p>
+        <ul class="list-unstyled text-start mb-4">
+          <li class="mb-2">✓ Amplia variedad de materias</li>
+          <li class="mb-2">✓ Tutores calificados y experimentados</li>
+          <li class="mb-2">✓ Horarios flexibles</li>
+          <li class="mb-2">✓ Aprendizaje personalizado</li>
+        </ul>
+        <a href="{% url 'student_landing' %}" class="btn btn-lg w-100 fw-bold" style="background:var(--ay-primary);color:#fff;border:none;border-radius:50px;font-family:var(--font-display);">Bienvenido, ¿Listo para aprender?</a>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="text-center p-4 rounded-3 h-100" style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+        <div class="d-inline-flex align-items-center justify-content-center fs-1 mb-3" style="width:72px;height:72px;border-radius:50%;background:var(--ay-secondary-20);border:1px solid var(--ay-secondary);">
+          👨‍🏫
+        </div>
+        <h3 class="mb-3" style="font-family:var(--font-display);color:var(--ay-text);">Soy Tutor</h3>
+        <p class="text-muted-ay mb-4">
+          ¿Te apasiona enseñar? Únete a nuestra red de tutores profesionales.
+        </p>
+        <ul class="list-unstyled text-start mb-4">
+          <li class="mb-2">✓ Comparte tu conocimiento</li>
+          <li class="mb-2">✓ Establece tus horarios</li>
+          <li class="mb-2">✓ Gana dinero enseñando</li>
+          <li class="mb-2">✓ Ayuda a otros a crecer</li>
+        </ul>
+        <a href="{% url 'tutor_landing' %}" class="btn btn-lg w-100 fw-bold" style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;border-radius:50px;font-family:var(--font-display);">Bienvenido, ¿Listo para compartir tu conocimiento?</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-5 mb-5">
+    <div class="col-12 text-center">
+      <h2 class="mb-4" style="font-family:var(--font-display);color:var(--ay-text);">¿Por qué elegir ApruebaYA?</h2>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+      <div class="fs-1 mb-3">🎯</div>
+      <h5 style="color:var(--ay-text);">Personalizado</h5>
+      <p class="text-muted-ay">Atención individualizada para mejores resultados</p>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+      <div class="fs-1 mb-3">⏰</div>
+      <h5 style="color:var(--ay-text);">Flexible</h5>
+      <p class="text-muted-ay">Aprende a tu propio ritmo y horario</p>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+      <div class="fs-1 mb-3">✅</div>
+      <h5 style="color:var(--ay-text);">Calificado</h5>
+      <p class="text-muted-ay">Tutores verificados y experimentados</p>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+      <div class="fs-1 mb-3">📚</div>
+      <h5 style="color:var(--ay-text);">Variedad</h5>
+      <p class="text-muted-ay">Múltiples materias y niveles</p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

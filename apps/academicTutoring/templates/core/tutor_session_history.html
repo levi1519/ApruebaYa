@@ -1,0 +1,638 @@
+{% extends "dashboard_tutor.html" %}
+{% load static %}
+
+{% block page_title %}Historial de Sesiones{% endblock %}
+
+{% block extra_head %}
+
+<link rel="stylesheet" href="{% static 'academicTutoring/css/tutor_session_history.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Simulacros pendientes de aprobación (globales) -->
+{% if pending_simulators %}
+<div class="card mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+  <div class="card-body p-4">
+    <h5 class="fw-bold mb-3" style="font-family:var(--font-display);">⏳ Simulacros Pendientes de Revisión</h5>
+    {% for sim in pending_simulators %}
+    <div class="p-3 mb-3 rounded-3"
+         style="background:var(--ay-surface-2);border:1px solid var(--ay-border);">
+      <button type="button" class="accordion-toggle session-toggle collapsed"
+              data-bs-toggle="collapse" data-bs-target="#sess-collapse-pending-{{ sim.pk }}"
+              aria-expanded="false">
+        <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        <span class="fw-semibold" style="font-size:0.9rem;">{{ sim.title }}</span>
+        <span class="session-summary">· {{ sim.student.name }} · {{ sim.get_status_display }}</span>
+      </button>
+      <div class="collapse" id="sess-collapse-pending-{{ sim.pk }}">
+      <div class="d-flex justify-content-between align-items-start mb-2 mt-2">
+        <div>
+          <span class="sim-status-badge sim-status-{{ sim.status }}">
+            {{ sim.get_status_display }}
+          </span>
+          <h6 class="fw-bold mb-1">{{ sim.title }}</h6>
+          <p class="mb-1" style="font-size:0.8rem;color:var(--ay-text-muted);">
+            Estudiante: {{ sim.student.name }} · Materia: {{ sim.subject }} · Generado: {{ sim.created_at|date:"d/m/Y H:i" }}
+          </p>
+          <p class="mb-2" style="font-size:0.8rem;color:var(--ay-text-muted);">
+            Preguntas: {{ sim.question_count }} — Modo: {{ sim.get_generation_mode_display }}
+          </p>
+        </div>
+        <div class="d-flex gap-2">
+          {% if sim.status == 'draft' and sim.generation_mode == 'manual' %}
+            <a href="{% url 'simulators:manual_create' session_pk=sim.session.pk %}"
+               class="btn btn-sm fw-semibold"
+               style="background:var(--ay-primary-20);color:var(--ay-primary);border:1px solid var(--ay-primary);">
+              ✏️ Continuar borrador
+            </a>
+          {% elif sim.status in 'audited,editing' %}
+            <a href="{% url 'simulators:edit' pk=sim.pk %}"
+               class="btn btn-sm fw-semibold"
+               style="background:var(--ay-primary-20);color:var(--ay-primary);border:1px solid var(--ay-primary);">
+              ✏️ Revisar y editar
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Sesiones activas (completadas pero aun con trabajo pendiente) -->
+<div class="card mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+  <div class="card-body p-4">
+    <h5 class="fw-bold mb-3" style="font-family:var(--font-display);">✅ Sesiones en Progreso</h5>
+    {% if active_sessions %}
+      {% for session in active_sessions %}
+      <div class="p-3 mb-3 rounded-3"
+           style="background:var(--ay-surface-2);border:1px solid var(--ay-border);">
+
+        <button type="button" class="accordion-toggle session-toggle collapsed"
+                data-bs-toggle="collapse" data-bs-target="#sess-collapse-active-{{ session.pk }}"
+                aria-expanded="false">
+          <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          {% if not session.video_material or not session.resource_material or session.pdf_count < 1 or not session.approved_sim %}
+          <span class="attention-dot" title="Recursos incompletos o simulacro sin aprobar"></span>
+          {% endif %}
+          <span class="fw-bold" style="font-size:0.95rem;">{{ session.subject_ref.name|default:"Sin materia" }}</span>
+          <span class="session-summary">
+            · {{ session.client.name }} · {{ session.scheduled_date|date:"d/m/Y" }} · {{ session.scheduled_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }} · Checklist
+            {% if session.video_material and session.pdf_count >= 1 and session.approved_sim %}3/3
+            {% elif session.video_material and session.pdf_count >= 1 or session.video_material and session.approved_sim or session.pdf_count >= 1 and session.approved_sim %}2/3
+            {% elif session.video_material or session.pdf_count >= 1 or session.approved_sim %}1/3
+            {% else %}0/3{% endif %}
+          </span>
+        </button>
+
+        <div class="collapse" id="sess-collapse-active-{{ session.pk }}">
+
+        {# ═══════════════════════════════════════════════════════════════ #}
+        {# FORM A — URLs de sesión (video + recurso) #}
+        {# ═══════════════════════════════════════════════════════════════ #}
+        <div class="mt-3 p-2 rounded-2" style="background:rgba(255,255,255,0.02);border:1px solid var(--ay-border);">
+          <p style="font-size:0.78rem;font-weight:700;color:var(--ay-text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">
+            📹 URLs de la sesión
+          </p>
+
+          {% if session.video_material %}
+          {# Modo read-only #}
+          <div id="form-a-readonly-{{ session.pk }}">
+            <div class="form-readonly mb-2">
+              <label style="font-size:0.72rem;color:var(--ay-text-muted);display:block;margin-bottom:2px;">Video URL</label>
+              <p><a href="{{ session.video_material.url }}" target="_blank" style="color:var(--ay-primary);">{{ session.video_material.url }}</a></p>
+            </div>
+            {% if session.resource_material %}
+            <div class="form-readonly mb-2">
+              <label style="font-size:0.72rem;color:var(--ay-text-muted);display:block;margin-bottom:2px;">Recurso extra</label>
+              <p><a href="{{ session.resource_material.url }}" target="_blank" style="color:var(--ay-primary);">{{ session.resource_material.url }}</a></p>
+            </div>
+            {% endif %}
+            <button type="button" class="edit-toggle-btn" onclick="toggleFormA({{ session.pk }})">
+              ✏️ Editar URLs
+            </button>
+          </div>
+          {% endif %}
+
+          <form id="form-a-{{ session.pk }}" method="post" action="{% url 'session_urls_update' session_id=session.id %}"
+                class="{% if session.video_material %}d-none{% endif %}"
+                onsubmit="return submitFormA(event, {{ session.pk }})">
+            {% csrf_token %}
+            <div class="mb-2">
+              <label style="font-size:0.72rem;color:var(--ay-text-muted);display:block;margin-bottom:2px;">Video URL <span style="color:var(--ay-danger)">*</span></label>
+              <input type="url" name="video_url" class="form-control form-control-sm"
+                     value="{{ session.video_material.url|default:'' }}"
+                     placeholder="https://youtube.com/... o https://drive.google.com/..."
+                     required
+                     style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+            </div>
+            <div class="mb-2">
+              <label style="font-size:0.72rem;color:var(--ay-text-muted);display:block;margin-bottom:2px;">Recurso extra URL <span style="font-weight:400;">(opcional)</span></label>
+              <input type="url" name="resource_url" class="form-control form-control-sm"
+                     value="{{ session.resource_material.url|default:'' }}"
+                     placeholder="Enlace a recurso adicional"
+                     style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+            </div>
+            <button type="submit" class="btn btn-sm fw-semibold"
+                    style="background:var(--ay-primary);color:#fff;border:none;border-radius:var(--radius-sm);">
+              💾 Guardar URLs
+            </button>
+          </form>
+        </div>
+
+        {# ═══════════════════════════════════════════════════════════════ #}
+        {# FORM B — Materiales PDF #}
+        {# ═══════════════════════════════════════════════════════════════ #}
+        <div class="mt-3 p-2 rounded-2" style="background:rgba(255,255,255,0.02);border:1px solid var(--ay-border);">
+          <p style="font-size:0.78rem;font-weight:700;color:var(--ay-text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">
+            📎 Materiales PDF <span id="pdf-counter-{{ session.pk }}">({{ session.pdf_count }}/5)</span>
+          </p>
+
+          <div id="pdf-list-{{ session.pk }}">
+            {% for mat in session.pdf_materials %}
+            <div class="pdf-item" id="pdf-item-{{ mat.pk }}">
+              <span style="font-size:.82rem;color:var(--ay-text);">📄 {{ mat.filename|default:mat.file.name }}</span>
+              <button type="button" class="pdf-delete-btn"
+                      onclick="deletePdf({{ mat.pk }}, {{ session.pk }})"
+                      title="Eliminar PDF">
+                🗑️ Eliminar
+              </button>
+            </div>
+            {% empty %}
+            <p style="font-size:0.8rem;color:var(--ay-text-muted);margin:4px 0;">No hay PDFs subidos.</p>
+            {% endfor %}
+          </div>
+
+          {% if session.pdf_count < 5 %}
+          <form id="form-b-{{ session.pk }}" method="post" action="{% url 'session_materials_upload' session_id=session.id %}"
+                enctype="multipart/form-data" class="mt-2"
+                onsubmit="return submitFormB(event, {{ session.pk }})">
+            {% csrf_token %}
+            <div id="drop-zone-{{ session.pk }}"
+                 onclick="document.getElementById('material-input-{{ session.pk }}').click()"
+                 ondragover="event.preventDefault();this.style.borderColor='var(--ay-primary)'"
+                 ondragleave="this.style.borderColor='var(--ay-border)'"
+                 ondrop="handleDrop(event, {{ session.pk }})"
+                 style="border:2px dashed var(--ay-border);border-radius:8px;
+                        padding:18px;text-align:center;cursor:pointer;
+                        background:var(--ay-surface-2);transition:border-color .2s;margin-top:6px;">
+              <span style="font-size:1.4rem;">📎</span>
+              <p style="margin:4px 0 2px;font-size:.82rem;font-weight:600;color:var(--ay-text);">
+                Haz clic o arrastra tus PDFs
+              </p>
+              <p style="margin:0;font-size:.75rem;color:var(--ay-text-muted);">
+                Máx. 5 archivos · Máx. 10 páginas por PDF
+              </p>
+            </div>
+            <input type="file" id="material-input-{{ session.pk }}" name="material_files"
+                   multiple accept=".pdf" style="display:none;"
+                   onchange="handleFiles(this.files, {{ session.pk }})">
+            <div id="file-list-{{ session.pk }}" style="margin-top:8px;display:none;">
+              <div id="file-items-{{ session.pk }}"></div>
+            </div>
+            <button type="submit" id="btn-upload-{{ session.pk }}" class="btn btn-sm fw-semibold mt-2"
+                    style="background:var(--ay-surface-2);color:var(--ay-primary);
+                           border:1px solid var(--ay-primary);border-radius:var(--radius-sm);">
+              📤 Subir PDFs
+            </button>
+          </form>
+          {% else %}
+          <div class="mt-2 p-2 rounded-2" style="background:rgba(255,209,102,0.08);border:1px solid var(--ay-secondary);">
+            <p class="mb-0" style="font-size:0.8rem;color:var(--ay-secondary);">
+              ⚠️ Límite alcanzado (5/5). Elimina un PDF para subir más.
+            </p>
+          </div>
+          {% endif %}
+        </div>
+
+        {# ═══════════════════════════════════════════════════════════════ #}
+        {# SIMULACRO — Selector de rutas o estado actual #}
+        {# ═══════════════════════════════════════════════════════════════ #}
+        <div class="mt-3 p-2 rounded-2" style="background:rgba(255,255,255,0.02);border:1px solid var(--ay-border);">
+          <p style="font-size:0.78rem;font-weight:700;color:var(--ay-text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">
+            🧪 Simulacro
+          </p>
+
+          {% if session.sim_generating %}
+            <div data-simulator-generating="true" data-simulator-pk="{{ session.generating_sim.pk }}">
+              {# pending_audit_questions is populated between Stage 1 (gen) and Stage 2 (audit) #}
+              {% if session.generating_sim.pending_audit_questions %}
+              <span class="badge generation-status-text" style="background:var(--ay-primary-20);color:var(--ay-primary);">🔍 Auditando preguntas…</span>
+              {% else %}
+              <span class="badge generation-status-text" style="background:var(--ay-primary-20);color:var(--ay-primary);">⚙️ Generando preguntas…</span>
+              {% endif %}
+            </div>
+
+          {% elif session.draft_sim %}
+            <div class="mb-2">
+              <span class="sim-status-badge sim-status-draft">📝 Borrador en progreso ({{ session.draft_sim.draft_question_count }} preguntas)</span>
+            </div>
+            <a href="{% url 'simulators:manual_create' session_pk=session.pk %}"
+               class="btn btn-sm fw-semibold"
+               style="background:var(--ay-primary-20);color:var(--ay-primary);border:1px solid var(--ay-primary);">
+              ✏️ Continuar borrador
+            </a>
+            <form method="post" action="{% url 'simulators:manual_discard' session.draft_sim.pk %}"
+                  class="d-inline"
+                  onsubmit="return confirm('¿Descartar este borrador? Se perderán todas las preguntas guardadas.')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm fw-semibold"
+                      style="background:transparent;color:var(--ay-danger);border:1px solid var(--ay-danger);">
+                🗑️ Descartar
+              </button>
+            </form>
+
+          {% elif session.pending_sim %}
+            <div class="mb-2">
+              <span class="sim-status-badge sim-status-pending">⏳ {{ session.pending_sim.get_status_display }}</span>
+            </div>
+            <a href="{% url 'simulators:edit' pk=session.pending_sim.pk %}"
+               class="btn btn-sm fw-semibold"
+               style="background:var(--ay-primary-20);color:var(--ay-primary);border:1px solid var(--ay-primary);">
+              ✏️ Revisar simulacro
+            </a>
+
+          {% elif session.approved_sim %}
+            <div class="mb-2">
+              <span class="sim-status-badge sim-status-approved">✅ Simulacro aprobado ({{ session.approved_sim.question_count }} preguntas)</span>
+            </div>
+            {% if session.resources_sent %}
+            <p class="mb-0" style="font-size:0.8rem;color:#43D9AD;">
+              ✅ El estudiante ya puede realizar el simulacro.
+            </p>
+            {% else %}
+            <p class="mb-0" style="font-size:0.8rem;color:var(--ay-secondary);">
+              ⏳ Aprobado, pendiente de enviar al estudiante (ver checklist de comisión abajo).
+            </p>
+            {% endif %}
+            <form method="post" action="{% url 'simulators:delete_approved' session.approved_sim.pk %}"
+                  class="mt-2"
+                  onsubmit="return confirm('¿ELIMINAR PERMANENTEMENTE este simulacro aprobado? Se perderán todas las preguntas{% if session.resources_sent %} y los intentos del estudiante{% endif %}. Esta acción no se puede deshacer. ¿Continuar?')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm fw-semibold"
+                      style="background:transparent;color:var(--ay-danger);border:1px solid var(--ay-danger);">
+                🗑️ Eliminar y cambiar de estrategia
+              </button>
+            </form>
+
+          {% elif session.has_successful_sim %}
+            {# Hay un simulador rechazado/cerrado — permitir regenerar #}
+            <div class="route-selector">
+              {% if not session.video_material or session.pdf_count == 0 or not session.resource_material %}
+              <button type="button" disabled class="route-btn"
+                      style="cursor:not-allowed;opacity:.5;">
+                🤖 Regenerar con IA
+              </button>
+              {% else %}
+              <button type="button" class="route-btn" onclick="showRegenerateForm({{ session.pk }})">
+                🤖 Regenerar con IA
+              </button>
+              {% endif %}
+              {% if not session.video_material or session.pdf_count == 0 or not session.resource_material %}
+              <div class="mb-2 p-2 rounded-2" style="background:rgba(255,209,102,0.08);border:1px solid var(--ay-secondary);">
+                <p class="mb-0" style="font-size:0.8rem;color:var(--ay-secondary);">
+                  ⚠️ Completa video URL, al menos 1 PDF y el link de recurso extra antes de crear el simulacro.
+                </p>
+              </div>
+              <button type="button" disabled class="btn btn-sm"
+                      style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);cursor:not-allowed;opacity:.5;">
+                ✏️ Crear manualmente
+              </button>
+              {% else %}
+              <a href="{% url 'simulators:manual_create' session_pk=session.pk %}" class="route-btn">
+                ✏️ Crear manualmente
+              </a>
+              {% endif %}
+            </div>
+            {# Formulario de regeneración (oculto inicialmente) #}
+            <form id="regenerate-form-{{ session.pk }}" method="post" action="{% url 'simulators:generate' session_pk=session.pk %}"
+                  class="d-none mt-2"
+                  onsubmit="return confirm('¿Generar nuevo simulacro con IA?')">
+              {% csrf_token %}
+              <input type="hidden" name="context_reset" value="true">
+              <div class="mb-2 prompt-suggest-wrapper" style="position:relative;">
+                <label style="font-size:0.78rem;color:var(--ay-text-muted);">
+                  📝 Instrucciones para el simulacro
+                </label>
+                <textarea name="instructions" class="form-control form-control-sm prompt-suggest-input" rows="2"
+                          placeholder="Ej: Enfócate en Class-Based Views con código real. Incluye ejemplos de form_valid() y get_queryset()."
+                          style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);max-width:420px;resize:none;overflow:hidden;"
+                          maxlength="500"
+                          onfocus="showPromptSuggestions(this)" oninput="autoGrowTextarea(this)"></textarea>
+                <small style="font-size:0.72rem;color:var(--ay-text-muted);display:block;line-height:1.5;">
+                  Cuanto más específico seas, mejor será el resultado.<br>
+                  Menciona el tema principal y el tipo de preguntas.<br>
+                  Haz clic en el campo para ver sugerencias.<br>
+                </small>
+                <span id="char-count-{{ session.pk }}-regen" style="font-size:0.72rem;color:var(--ay-text-muted);float:right;">0/500</span>
+              </div>
+              <div class="mb-2">
+                <label style="font-size:0.78rem;color:var(--ay-text-muted);">📎 Materiales a usar</label>
+                <div class="p-2 rounded-2" style="background:var(--ay-surface);border:1px solid var(--ay-border);">
+                  {% for mat in session.pdf_materials %}
+                  <div class="form-check" style="font-size:0.8rem;">
+                    <input class="form-check-input" type="checkbox" name="use_materials" value="{{ mat.pk }}"
+                           id="mat-{{ session.pk }}-{{ mat.pk }}" checked>
+                    <label class="form-check-label" for="mat-{{ session.pk }}-{{ mat.pk }}">
+                      📄 {{ mat.filename|default:mat.file.name }}
+                    </label>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-sm fw-semibold"
+                        style="background:var(--ay-primary);color:#fff;border:none;border-radius:var(--radius-sm);">
+                  🤖 Generar Simulacro
+                </button>
+                <button type="button" class="btn btn-sm fw-semibold"
+                        onclick="hideRegenerateForm({{ session.pk }})"
+                        style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);">
+                  Cancelar
+                </button>
+              </div>
+            </form>
+
+          {% else %}
+            {# No existe simulacro — mostrar selector de rutas #}
+            <div class="route-selector">
+              {% if not session.video_material or session.pdf_count == 0 or not session.resource_material %}
+              <button type="button" disabled class="route-btn"
+                      style="cursor:not-allowed;opacity:.5;">
+                🤖 Generar con IA
+              </button>
+              {% else %}
+              <button type="button" class="route-btn" onclick="showAIGenForm({{ session.pk }})">
+                🤖 Generar con IA
+              </button>
+              {% endif %}
+              {% if not session.video_material or session.pdf_count == 0 or not session.resource_material %}
+              <div class="mb-2 p-2 rounded-2" style="background:rgba(255,209,102,0.08);border:1px solid var(--ay-secondary);">
+                <p class="mb-0" style="font-size:0.8rem;color:var(--ay-secondary);">
+                  ⚠️ Completa video URL, al menos 1 PDF y el link de recurso extra antes de crear el simulacro.
+                </p>
+              </div>
+              <button type="button" disabled class="btn btn-sm"
+                      style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);cursor:not-allowed;opacity:.5;">
+                ✏️ Crear manualmente
+              </button>
+              {% else %}
+              <a href="{% url 'simulators:manual_create' session_pk=session.pk %}" class="route-btn">
+                ✏️ Crear manualmente
+              </a>
+              {% endif %}
+            </div>
+            {# Formulario de generación IA (oculto inicialmente) #}
+            <form id="ai-gen-form-{{ session.pk }}" method="post" action="{% url 'simulators:generate' session_pk=session.pk %}"
+                  class="d-none mt-2"
+                  onsubmit="return confirm('¿Generar simulacro con IA para {{ session.client.name }}?')">
+              {% csrf_token %}
+              <div class="mb-2 prompt-suggest-wrapper" style="position:relative;">
+                <label style="font-size:0.78rem;color:var(--ay-text-muted);">
+                  📝 Instrucciones para el simulacro
+                </label>
+                <textarea name="instructions" class="form-control form-control-sm prompt-suggest-input" rows="2"
+                          placeholder="Ej: Enfócate en Class-Based Views con código real. Incluye ejemplos de form_valid() y get_queryset()."
+                          style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);max-width:420px;resize:none;overflow:hidden;"
+                          maxlength="500"
+                          onfocus="showPromptSuggestions(this)" oninput="autoGrowTextarea(this)"></textarea>
+                <small style="font-size:0.72rem;color:var(--ay-text-muted);display:block;line-height:1.5;">
+                  Cuanto más específico seas, mejor será el resultado.<br>
+                  Menciona el tema principal y el tipo de preguntas.<br>
+                  Haz clic en el campo para ver sugerencias.<br>
+                </small>
+                <span id="char-count-{{ session.pk }}-ai" style="font-size:0.72rem;color:var(--ay-text-muted);float:right;">0/500</span>
+              </div>
+              {% if session.pdf_count == 0 or not session.video_material or not session.resource_material %}
+              <div class="mb-2 p-2 rounded-2" style="background:rgba(255,209,102,0.08);border:1px solid var(--ay-secondary);">
+                <p class="mb-0" style="font-size:0.8rem;color:var(--ay-secondary);">
+                  ⚠️ Completa video URL, al menos 1 PDF y el link de recurso extra para habilitar la generación con IA.
+                </p>
+              </div>
+              <button type="button" disabled class="btn btn-sm"
+                      style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);cursor:not-allowed;opacity:.5;">
+                🤖 Generar Simulacro con IA
+              </button>
+              {% else %}
+              <button type="submit" class="btn btn-sm fw-semibold"
+                      style="background:var(--ay-primary);color:#fff;border:none;border-radius:var(--radius-sm);">
+                🤖 Generar Simulacro con IA
+              </button>
+              {% endif %}
+              <button type="button" class="btn btn-sm fw-semibold mt-2"
+                      onclick="hideAIGenForm({{ session.pk }})"
+                      style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);">
+                Cancelar
+              </button>
+            </form>
+          {% endif %}
+        </div>
+
+        {# ═══════════════════════════════════════════════════════════════ #}
+        {# CHECKLIST DE COMISIÓN #}
+        {# ═══════════════════════════════════════════════════════════════ #}
+        <div class="mt-3 p-2 rounded-2" style="background:rgba(255,255,255,0.02);border:1px solid var(--ay-border);">
+          <small style="color:var(--ay-text-muted);display:block;margin-bottom:6px;">📋 Checklist de comisión:</small>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;">
+            <span class="checklist-item {% if session.video_material %}checklist-done{% else %}checklist-pending{% endif %}">
+              {% if session.video_material %}✅{% else %}⬜{% endif %} Video URL guardado
+            </span>
+            <span class="checklist-item {% if session.pdf_count >= 1 %}checklist-done{% else %}checklist-pending{% endif %}">
+              {% if session.pdf_count >= 1 %}✅{% else %}⬜{% endif %} Al menos 1 PDF subido
+            </span>
+            <span class="checklist-item {% if session.approved_sim %}checklist-done{% else %}checklist-pending{% endif %}">
+              {% if session.approved_sim %}✅{% else %}⬜{% endif %} Simulacro aprobado
+            </span>
+          </div>
+
+          {% if session.commission_ready %}
+          <div class="commission-banner">
+            <span>✅</span> Comisión lista para liberarse
+          </div>
+          {% if not session.resources_sent %}
+          <form method="post" action="{% url 'send_resources_to_student' pk=session.pk %}"
+                class="mt-2"
+                onsubmit="return confirm('¿Enviar video, PDFs y simulacro a {{ session.client.name }}? El estudiante podrá ver el simulacro inmediatamente.')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm fw-semibold"
+                    style="background:#43D9AD;color:hsl(222,47%,8%);border:none;border-radius:var(--radius-sm);">
+              📤 Enviar recursos y simulacro
+            </button>
+          </form>
+          {% else %}
+          <p class="mb-0 mt-2" style="font-size:0.8rem;color:#43D9AD;">
+            ✅ Recursos enviados el {{ session.resources_sent_at|date:"d/m/Y H:i" }}
+          </p>
+          {% endif %}
+          {% endif %}
+        </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="mb-0" style="color:var(--ay-text-muted);">No tienes sesiones activas pendientes de recursos o comision.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Historial de sesiones completadas (recursos enviados y comision liberada) -->
+<div class="card mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+  <div class="card-body p-4">
+    <h5 class="fw-bold mb-3" style="font-family:var(--font-display);">📚 Historial de Sesiones Completadas</h5>
+    {% if historial_sessions %}
+      {% for session in historial_sessions %}
+      <div class="p-3 mb-3 rounded-3"
+           style="background:var(--ay-surface-2);border:1px solid var(--ay-border);">
+
+        <button type="button" class="accordion-toggle session-toggle collapsed"
+                data-bs-toggle="collapse" data-bs-target="#sess-collapse-hist-{{ session.pk }}"
+                aria-expanded="false">
+          <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          <span class="fw-bold" style="font-size:0.95rem;">{{ session.subject_ref.name|default:"Sin materia" }}</span>
+          <span class="session-summary">
+            · {{ session.client.name }} · {{ session.scheduled_date|date:"d/m/Y" }} · {{ session.scheduled_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }}{% if session.approved_sim %} · 🧪 {{ session.approved_sim.question_count }} preguntas{% endif %}
+          </span>
+        </button>
+
+        <div class="collapse" id="sess-collapse-hist-{{ session.pk }}">
+
+        {# URLs de sesion (solo lectura) #}
+        {% if session.video_material %}
+        <div class="mt-3 p-2 rounded-2" style="background:rgba(255,255,255,0.02);border:1px solid var(--ay-border);">
+          <p style="font-size:0.78rem;font-weight:700;color:var(--ay-text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">
+            📹 URLs de la sesion
+          </p>
+          <div class="form-readonly mb-2">
+            <label style="font-size:0.72rem;color:var(--ay-text-muted);display:block;margin-bottom:2px;">Video URL</label>
+            <p><a href="{{ session.video_material.url }}" target="_blank" style="color:var(--ay-primary);">{{ session.video_material.url }}</a></p>
+          </div>
+          {% if session.resource_material %}
+          <div class="form-readonly mb-2">
+            <label style="font-size:0.72rem;color:var(--ay-text-muted);display:block;margin-bottom:2px;">Recurso extra</label>
+            <p><a href="{{ session.resource_material.url }}" target="_blank" style="color:var(--ay-primary);">{{ session.resource_material.url }}</a></p>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {# PDFs subidos (solo lectura) #}
+        {% if session.pdf_materials %}
+        <div class="mt-3 p-2 rounded-2" style="background:rgba(255,255,255,0.02);border:1px solid var(--ay-border);">
+          <p style="font-size:0.78rem;font-weight:700;color:var(--ay-text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">
+            📎 Materiales PDF
+          </p>
+          {% for mat in session.pdf_materials %}
+          <div class="pdf-item">
+            <span style="font-size:.82rem;color:var(--ay-text);">📄 {{ mat.filename|default:mat.file.name }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {# Simulacro aprobado #}
+        {% if session.approved_sim %}
+        <div class="mt-3 p-2 rounded-2" style="background:rgba(255,255,255,0.02);border:1px solid var(--ay-border);">
+          <p style="font-size:0.78rem;font-weight:700;color:var(--ay-text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">
+            🧪 Simulacro
+          </p>
+          <span class="sim-status-badge sim-status-approved">✅ Simulacro aprobado ({{ session.approved_sim.question_count }} preguntas)</span>
+        </div>
+        {% endif %}
+
+        {# Checklist de comision (solo lectura) #}
+        <div class="mt-3 p-2 rounded-2" style="background:rgba(255,255,255,0.02);border:1px solid var(--ay-border);">
+          <small style="color:var(--ay-text-muted);display:block;margin-bottom:6px;">📋 Estado:</small>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;">
+            <span class="checklist-item checklist-done">✅ Recursos enviados el {{ session.resources_sent_at|date:"d/m/Y H:i" }}</span>
+            <span class="checklist-item checklist-done">✅ Comision liberada el {{ session.commission_auto_released_at|date:"d/m/Y H:i" }}</span>
+          </div>
+        </div>
+
+        {# Reportar Estudiante — solo en historial #}
+        <div class="mt-3">
+          {% if not session.has_report %}
+          <button type="button" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#reportStudentModal{{ session.id }}"
+                  style="background:transparent;color:var(--ay-danger);border:1px solid var(--ay-danger);border-radius:var(--radius-sm);">
+            Reportar Estudiante
+          </button>
+          {% else %}
+          <span class="btn btn-sm"
+                style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);cursor:not-allowed;opacity:.6;border-radius:var(--radius-sm);"
+                title="Ya existe un reporte para esta sesion">
+            Reportado
+          </span>
+          {% endif %}
+        </div>
+
+        <div class="modal fade" id="reportStudentModal{{ session.id }}" tabindex="-1">
+          <div class="modal-dialog">
+            <div class="modal-content" style="background:var(--ay-surface);border:1px solid var(--ay-border);">
+              <div class="modal-header" style="border-color:var(--ay-border);">
+                <h5 class="modal-title" style="color:var(--ay-text);">Reportar a {{ session.client.name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <form method="post" action="{% url 'report_student' session.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold" style="color:var(--ay-text);">Motivo</label>
+                    <select name="reason" class="form-select" required
+                            style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);">
+                      <option value="">Selecciona un motivo</option>
+                      {% for reason_value, reason_label in tutor_report_reason_choices %}
+                      <option value="{{ reason_value }}">{{ reason_label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold" style="color:var(--ay-text);">Detalles</label>
+                    <textarea name="details" rows="4" class="form-control" required
+                              placeholder="Describe lo ocurrido y agrega contexto suficiente para la revision."
+                              style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);"></textarea>
+                  </div>
+                  <p style="font-size:0.78rem;color:var(--ay-text-muted);">
+                    Este reporte lo revisara administracion. El estudiante no vera tu identidad en la interfaz.
+                  </p>
+                </div>
+                <div class="modal-footer" style="border-color:var(--ay-border);">
+                  <button type="button" class="btn btn-sm" data-bs-dismiss="modal"
+                          style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);">
+                    Cancelar
+                  </button>
+                  <button type="submit" class="btn btn-sm fw-semibold"
+                          style="background:var(--ay-danger);color:#fff;border:none;">
+                    Enviar reporte
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="mb-0" style="color:var(--ay-text-muted);">No tienes sesiones completadas en el historial.</p>
+    {% endif %}
+  </div>
+</div>
+
+
+<p style="font-size:0.8rem;color:var(--ay-text-muted);">
+  Las sesiones se archivan automáticamente después de {{ archive_days }} días.
+</p>
+
+<script>
+  window.SESSION_HISTORY_CONFIG = {
+    materialDeleteUrlTemplate: '{% url "session_material_delete" material_pk=0 %}',
+    aiProxyUrl: '{{ ai_proxy_public_url|escapejs }}'
+  };
+</script>
+<script src="{% static 'academicTutoring/js/tutor_session_history.js' %}"></script>
+{% endblock %}
+
+

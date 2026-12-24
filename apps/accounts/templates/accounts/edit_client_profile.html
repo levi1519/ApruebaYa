@@ -1,0 +1,196 @@
+{% extends "dashboard_student.html" %}
+{% load static %}
+
+{% block page_title %}Editar Perfil{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'accounts/css/edit_client_profile.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div style="display:flex;justify-content:center;padding:2rem 0;">
+  <div style="width:100%;max-width:600px;">
+
+    <h4 style="font-weight:700;margin-bottom:2rem;font-family:var(--font-display);color:var(--ay-text);">
+      ✏️ Editar Mi Perfil
+    </h4>
+
+    <div style="padding:2rem;border-radius:var(--radius);background:var(--ay-surface);border:1px solid var(--ay-border);">
+      <form method="post" novalidate enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.errors %}
+        <div style="margin-bottom:1.5rem;padding:1rem;border-radius:0.5rem;background:hsla(0,84%,60%,0.1);border:1px solid var(--ay-danger);font-size:0.8rem;">
+          <strong style="color:var(--ay-danger);">⚠️ Corrige los siguientes errores:</strong>
+          <ul style="margin:0.5rem 0 0;padding-left:1.2rem;color:var(--ay-danger);">
+            {% if form.email.errors %}<li><strong>Correo:</strong> {{ form.email.errors|join:", " }}</li>{% endif %}
+            {% if form.phone_number.errors %}<li><strong>Teléfono:</strong> {{ form.phone_number.errors|join:", " }}</li>{% endif %}
+            {% if form.bio.errors %}<li><strong>Biografía:</strong> {{ form.bio.errors|join:", " }}</li>{% endif %}
+            {% if form.avatar.errors %}<li><strong>Foto de perfil:</strong> {{ form.avatar.errors|join:", " }}</li>{% endif %}
+            {% if form.university_name.errors %}<li><strong>Universidad:</strong> {{ form.university_name.errors|join:", " }}</li>{% endif %}
+            {% if form.document_file.errors %}<li><strong>Documento:</strong> {{ form.document_file.errors|join:", " }}</li>{% endif %}
+            {% if form.non_field_errors %}<li>{{ form.non_field_errors|join:", " }}</li>{% endif %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <!-- Email -->
+        <div style="margin-bottom:1.5rem;">
+          <label for="{{ form.email.id_for_label }}" style="display:block;font-weight:600;margin-bottom:0.5rem;font-size:0.875rem;color:var(--ay-text);">
+            {{ form.email.label }}
+          </label>
+          {{ form.email }}
+          {% if form.email.errors %}
+            <div style="font-size:0.8rem;color:var(--ay-danger);margin-top:0.4rem;">{{ form.email.errors }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Contraseña actual (requerida solo al cambiar el correo) -->
+        <div style="margin-bottom:1.5rem;">
+          <label for="{{ form.current_password.id_for_label }}" style="display:block;font-weight:600;margin-bottom:0.5rem;font-size:0.875rem;color:var(--ay-text);">
+            {{ form.current_password.label }}
+          </label>
+          {{ form.current_password }}
+          <small style="display:block;color:var(--ay-text-muted);font-size:0.78rem;margin-top:0.4rem;">{{ form.current_password.help_text }}</small>
+          {% if form.current_password.errors %}
+            <div style="font-size:0.8rem;color:var(--ay-danger);margin-top:0.4rem;">{{ form.current_password.errors }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Cédula (read-only) -->
+        <div style="margin-bottom:1.5rem;opacity:0.7;">
+          <label for="{{ form.cedula.id_for_label }}" style="display:block;font-weight:600;margin-bottom:0.5rem;font-size:0.875rem;color:var(--ay-text);">
+            {{ form.cedula.label }}
+          </label>
+          {{ form.cedula }}
+          <small style="display:block;color:var(--ay-text-muted);font-size:0.78rem;margin-top:0.4rem;">{{ form.cedula.help_text }}</small>
+          {% if form.cedula.errors %}
+            <div style="font-size:0.8rem;color:var(--ay-danger);margin-top:0.4rem;">{{ form.cedula.errors }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Phone Number -->
+        <div style="margin-bottom:1.5rem;">
+          <label for="{{ form.phone_number.id_for_label }}" style="display:block;font-weight:600;margin-bottom:0.5rem;font-size:0.875rem;color:var(--ay-text);">
+            {{ form.phone_number.label }} <span style="color:var(--ay-danger);">*</span>
+          </label>
+          {{ form.phone_number }}
+          <small style="display:block;color:var(--ay-text-muted);font-size:0.78rem;margin-top:0.4rem;">{{ form.phone_number.help_text }}</small>
+          {% if form.phone_number.errors %}
+            <div style="font-size:0.8rem;color:var(--ay-danger);margin-top:0.4rem;">{{ form.phone_number.errors }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Bio -->
+        <div style="margin-bottom:1.5rem;">
+          <label for="{{ form.bio.id_for_label }}" style="display:block;font-weight:600;margin-bottom:0.5rem;font-size:0.875rem;color:var(--ay-text);">
+            {{ form.bio.label }}
+          </label>
+          {{ form.bio }}
+          {% if form.bio.errors %}
+            <div style="font-size:0.8rem;color:var(--ay-danger);margin-top:0.4rem;">{{ form.bio.errors }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Location Info -->
+        {% if profile.city and profile.city != 'América Latina' %}
+          <p style="font-size:0.875rem;color:var(--ay-text-muted);margin-bottom:1.5rem;">
+            📍 {{ profile.city }}{% if profile.country and profile.country != 'América Latina' %}, {{ profile.country }}{% endif %}
+          </p>
+        {% endif %}
+
+        <!-- Avatar Upload -->
+        <div style="margin-bottom:1.5rem;">
+          <label for="{{ form.avatar.id_for_label }}" style="display:block;font-weight:600;margin-bottom:0.5rem;font-size:0.875rem;color:var(--ay-text);">
+            Foto de Perfil
+          </label>
+          {{ form.avatar }}
+          <small style="display:block;color:var(--ay-text-muted);font-size:0.78rem;margin-top:0.4rem;">JPG, PNG · Máx 5MB</small>
+          {% if form.avatar.errors %}
+            <div style="font-size:0.8rem;color:var(--ay-danger);margin-top:0.4rem;">{{ form.avatar.errors }}</div>
+          {% endif %}
+
+          <!-- Avatar Preview -->
+          <div style="margin-top:1rem;padding:1rem;border-radius:0.5rem;background:var(--ay-primary-20);border:1px solid var(--ay-primary);">
+            <p style="font-size:0.78rem;color:var(--ay-text-muted);margin-bottom:0.5rem;">Vista previa actual:</p>
+            {% if profile.avatar %}
+              <img src="{{ profile.avatar.url }}" alt="Avatar actual"
+                   style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid var(--ay-primary);"
+                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+              <div style="width:80px;height:80px;border-radius:50%;background:var(--ay-primary);display:none;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-weight:700;">
+                {{ user.name|slice:":1"|upper }}
+              </div>
+              {% if not config.require_student_photo %}
+              <div style="margin-top:0.5rem;">
+                {{ form.remove_avatar }}
+                <label for="{{ form.remove_avatar.id_for_label }}" style="font-size:0.8rem;color:var(--ay-danger);cursor:pointer;margin-left:4px;">
+                  Eliminar foto actual
+                </label>
+              </div>
+              {% endif %}
+            {% else %}
+              <div style="width:80px;height:80px;border-radius:50%;background:var(--ay-primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-weight:700;">
+                {{ user.name|slice:":1"|upper }}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- University Name -->
+        <div style="margin-bottom:1.5rem;">
+          <label for="{{ form.university_name.id_for_label }}" style="display:block;font-weight:600;margin-bottom:0.5rem;font-size:0.875rem;color:var(--ay-text);">
+            {{ form.university_name.label }}
+          </label>
+          {{ form.university_name }}
+          {% if form.university_name.errors %}
+            <div style="font-size:0.8rem;color:var(--ay-danger);margin-top:0.4rem;">{{ form.university_name.errors }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Document File -->
+        <div style="margin-bottom:1.5rem;">
+          <label for="{{ form.document_file.id_for_label }}" style="display:block;font-weight:600;margin-bottom:0.5rem;font-size:0.875rem;color:var(--ay-text);">
+            {{ form.document_file.label }}
+          </label>
+          {{ form.document_file }}
+          <small style="display:block;color:var(--ay-text-muted);font-size:0.78rem;margin-top:0.4rem;">{{ form.document_file.help_text }}</small>
+          {% if form.document_file.errors %}
+            <div style="font-size:0.8rem;color:var(--ay-danger);margin-top:0.4rem;">{{ form.document_file.errors }}</div>
+          {% endif %}
+          {% if profile.document_file %}
+            <div style="margin-top:0.5rem;">
+              <a href="{{ profile.document_file.url }}" target="_blank"
+                 style="display:inline-block;padding:0.4rem 0.8rem;background:var(--ay-surface-2);color:var(--ay-primary);border:1px solid var(--ay-primary);border-radius:var(--radius-sm);text-decoration:none;font-size:0.875rem;font-weight:600;cursor:pointer;transition:all 0.2s ease;"
+                 onmouseover="this.style.background='var(--ay-primary)';this.style.color='white';"
+                 onmouseout="this.style.background='var(--ay-surface-2)';this.style.color='var(--ay-primary)';">
+                📄 Ver documento actual
+              </a>
+            </div>
+          {% endif %}
+        </div>
+
+        <hr style="border-color:var(--ay-border);margin:2rem 0;">
+
+        <!-- Actions -->
+        <div style="display:flex;justify-content:space-between;gap:1rem;">
+          <a href="{% url 'user_profile' %}"
+             style="display:inline-block;padding:0.6rem 1.5rem;background:var(--ay-surface-2);color:var(--ay-text);border:1px solid var(--ay-border);border-radius:var(--radius-sm);text-decoration:none;font-weight:600;cursor:pointer;transition:all 0.2s ease;"
+             onmouseover="this.style.background='var(--ay-border)';this.style.borderColor='var(--ay-primary)';"
+             onmouseout="this.style.background='var(--ay-surface-2)';this.style.borderColor='var(--ay-border)';">
+            ← Cancelar
+          </a>
+          <button type="submit"
+                  style="padding:0.6rem 2rem;background:var(--ay-primary);color:#fff;border:none;border-radius:var(--radius-sm);font-weight:600;cursor:pointer;transition:all 0.2s ease;"
+                  onmouseover="this.style.opacity='0.9';"
+                  onmouseout="this.style.opacity='1';">
+            💾 Guardar Cambios
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

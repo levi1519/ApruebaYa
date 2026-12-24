@@ -1,0 +1,28 @@
+pre[class*="language-"] {
+  background:#0D1117 !important;
+  border:1px solid var(--ay-primary);
+  border-radius:10px;
+  margin:12px 0 !important;
+  font-size:0.85rem !important;
+  font-family:'JetBrains Mono',monospace !important;
+}
+code:not([class]) {
+  background:var(--ay-primary-20);
+  border:1px solid var(--ay-primary);
+  border-radius:4px;
+  padding:1px 6px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.88em;
+  color:#c5b5ff;
+}
+.attempts-scroll { max-height:340px;overflow-y:auto; }
+.math-display {
+  background:var(--ay-primary-20);
+  border:1px solid var(--ay-primary);
+  border-left:3px solid var(--ay-primary);
+  border-radius:8px;
+  padding:16px 20px;
+  margin:12px 0;
+  overflow-x:auto;
+  text-align:center;
+}

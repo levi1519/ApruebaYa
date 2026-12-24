@@ -1,0 +1,261 @@
+{% extends "dashboard_tutor.html" %}
+{% load static %}
+
+{% block page_title %}Editar Perfil Público{% endblock %}
+
+{% block content %}
+
+<!-- Encabezado -->
+<div class="mb-4">
+  <h2 class="fw-bold mb-1" style="font-family:var(--font-display);font-size:1.75rem;color:var(--ay-text);">
+    Editar Perfil Público
+  </h2>
+  <p style="color:var(--ay-text-muted);font-size:0.95rem;margin:0;">
+    Esta información es visible para los estudiantes cuando visitan tu perfil.
+  </p>
+</div>
+
+<div class="row g-4">
+
+  <!-- ── Formulario ── -->
+  <div class="col-lg-8">
+    <form method="post">
+      {% csrf_token %}
+
+      <!-- Titular -->
+      <div class="mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.75rem;">
+        <label class="form-label fw-semibold mb-1" style="color:var(--ay-text);font-size:0.9rem;">
+          Titular del perfil
+        </label>
+        <p style="color:var(--ay-text-muted);font-size:0.8rem;margin-bottom:0.6rem;">
+          Una línea breve que aparece debajo de tu nombre. Máx. 120 caracteres.
+        </p>
+        <input type="text"
+               name="headline"
+               maxlength="120"
+               value="{{ form.headline.value|default:'' }}"
+               placeholder="Ej: Ing. en Sistemas · 4 años enseñando Django"
+               style="width:100%;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);padding:0.6rem 0.9rem;font-size:0.9rem;outline:none;transition:border-color 0.2s;"
+               onfocus="this.style.borderColor='var(--ay-secondary)'"
+               onblur="this.style.borderColor='var(--ay-border)'">
+        {% if form.headline.errors %}
+          <p style="color:#e74c3c;font-size:0.8rem;margin-top:0.4rem;">{{ form.headline.errors|join:", " }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Sobre mí -->
+      <div class="mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.75rem;">
+        <label class="form-label fw-semibold mb-1" style="color:var(--ay-text);font-size:0.9rem;">
+          Sobre mí
+        </label>
+        <p style="color:var(--ay-text-muted);font-size:0.8rem;margin-bottom:0.6rem;">
+          Preséntate: quién eres, qué te apasiona, tu experiencia. Máx. 600 caracteres.
+        </p>
+        <textarea name="bio"
+                  rows="5"
+                  maxlength="600"
+                  placeholder="Cuéntale a los estudiantes quién eres..."
+                  style="width:100%;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);padding:0.6rem 0.9rem;font-size:0.9rem;resize:vertical;outline:none;transition:border-color 0.2s;"
+                  onfocus="this.style.borderColor='var(--ay-secondary)'"
+                  onblur="this.style.borderColor='var(--ay-border)'"
+                  id="bio-field">{{ form.bio.value|default:'' }}</textarea>
+        <p style="font-size:0.78rem;color:var(--ay-text-muted);margin-top:0.35rem;text-align:right;">
+          <span id="bio-count">0</span> / 600
+        </p>
+        {% if form.bio.errors %}
+          <p style="color:#e74c3c;font-size:0.8rem;margin-top:0.4rem;">{{ form.bio.errors|join:", " }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Experiencia -->
+      <div class="mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.75rem;">
+        <label class="form-label fw-semibold mb-1" style="color:var(--ay-text);font-size:0.9rem;">
+          Experiencia
+        </label>
+        <p style="color:var(--ay-text-muted);font-size:0.8rem;margin-bottom:0.6rem;">
+          Tu trayectoria como tutor o docente. Máx. 600 caracteres.
+        </p>
+        <textarea name="experience"
+                  rows="4"
+                  maxlength="600"
+                  placeholder="Ej: 5 años enseñando matemáticas universitarias, ex-docente ESPOL..."
+                  style="width:100%;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);padding:0.6rem 0.9rem;font-size:0.9rem;resize:vertical;outline:none;transition:border-color 0.2s;"
+                  onfocus="this.style.borderColor='var(--ay-secondary)'"
+                  onblur="this.style.borderColor='var(--ay-border)'"
+                  id="experience-field">{{ form.experience.value|default:'' }}</textarea>
+        <p style="font-size:0.78rem;color:var(--ay-text-muted);margin-top:0.35rem;text-align:right;">
+          <span id="experience-count">0</span> / 600
+        </p>
+        {% if form.experience.errors %}
+          <p style="color:#e74c3c;font-size:0.8rem;margin-top:0.4rem;">{{ form.experience.errors|join:", " }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Formación académica -->
+      <div class="mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.75rem;">
+        <label class="form-label fw-semibold mb-1" style="color:var(--ay-text);font-size:0.9rem;">
+          Formación académica
+        </label>
+        <p style="color:var(--ay-text-muted);font-size:0.8rem;margin-bottom:0.6rem;">
+          Títulos, instituciones y años. Puedes usar saltos de línea. Máx. 400 caracteres.
+        </p>
+        <textarea name="education"
+                  rows="4"
+                  maxlength="400"
+                  placeholder="Ej: Ingeniero en Sistemas – ESPOL (2020)&#10;Máster en Data Science – UTPL (2023)"
+                  style="width:100%;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);padding:0.6rem 0.9rem;font-size:0.9rem;resize:vertical;outline:none;transition:border-color 0.2s;"
+                  onfocus="this.style.borderColor='var(--ay-secondary)'"
+                  onblur="this.style.borderColor='var(--ay-border)'"
+                  id="education-field">{{ form.education.value|default:'' }}</textarea>
+        <p style="font-size:0.78rem;color:var(--ay-text-muted);margin-top:0.35rem;text-align:right;">
+          <span id="education-count">0</span> / 400
+        </p>
+        {% if form.education.errors %}
+          <p style="color:#e74c3c;font-size:0.8rem;margin-top:0.4rem;">{{ form.education.errors|join:", " }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Habilidades técnicas -->
+      <div class="mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.75rem;">
+        <label class="form-label fw-semibold mb-1" style="color:var(--ay-text);font-size:0.9rem;">
+          Habilidades técnicas
+        </label>
+        <p style="color:var(--ay-text-muted);font-size:0.8rem;margin-bottom:0.6rem;">
+          Tecnologías o herramientas separadas por coma. Máx. 500 caracteres.
+        </p>
+        <input type="text"
+               name="technical_skills"
+               maxlength="500"
+               value="{{ form.technical_skills.value|default:'' }}"
+               placeholder="Python, Django, PostgreSQL, SQL Server, React..."
+               style="width:100%;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);padding:0.6rem 0.9rem;font-size:0.9rem;outline:none;transition:border-color 0.2s;"
+               onfocus="this.style.borderColor='var(--ay-secondary)'"
+               onblur="this.style.borderColor='var(--ay-border)'">
+        {% if form.technical_skills.errors %}
+          <p style="color:#e74c3c;font-size:0.8rem;margin-top:0.4rem;">{{ form.technical_skills.errors|join:", " }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Metodología -->
+      <div class="mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.75rem;">
+        <label class="form-label fw-semibold mb-1" style="color:var(--ay-text);font-size:0.9rem;">
+          Mi metodología
+        </label>
+        <p style="color:var(--ay-text-muted);font-size:0.8rem;margin-bottom:0.6rem;">
+          Cómo estructuras tus sesiones: dinámica, herramientas, enfoque. Máx. 350 caracteres.
+        </p>
+        <textarea name="teaching_style"
+                  rows="4"
+                  maxlength="350"
+                  placeholder="Ej: Empiezo con teoría breve, luego resolvemos ejercicios reales juntos..."
+                  style="width:100%;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);padding:0.6rem 0.9rem;font-size:0.9rem;resize:vertical;outline:none;transition:border-color 0.2s;"
+                  onfocus="this.style.borderColor='var(--ay-secondary)'"
+                  onblur="this.style.borderColor='var(--ay-border)'"
+                  id="teaching-field">{{ form.teaching_style.value|default:'' }}</textarea>
+        <p style="font-size:0.78rem;color:var(--ay-text-muted);margin-top:0.35rem;text-align:right;">
+          <span id="teaching-count">0</span> / 350
+        </p>
+        {% if form.teaching_style.errors %}
+          <p style="color:#e74c3c;font-size:0.8rem;margin-top:0.4rem;">{{ form.teaching_style.errors|join:", " }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Fila: Idiomas + Disponibilidad -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.5rem;height:100%;">
+            <label class="form-label fw-semibold mb-1" style="color:var(--ay-text);font-size:0.9rem;">
+              Idiomas de clase
+            </label>
+            <p style="color:var(--ay-text-muted);font-size:0.8rem;margin-bottom:0.6rem;">
+              Idiomas en que puedes impartir tutorías.
+            </p>
+            <input type="text"
+                   name="languages"
+                   maxlength="120"
+                   value="{{ form.languages.value|default:'Español' }}"
+                   placeholder="Español, Inglés"
+                   style="width:100%;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);padding:0.6rem 0.9rem;font-size:0.9rem;outline:none;transition:border-color 0.2s;"
+                   onfocus="this.style.borderColor='var(--ay-secondary)'"
+                   onblur="this.style.borderColor='var(--ay-border)'">
+            {% if form.languages.errors %}
+              <p style="color:#e74c3c;font-size:0.8rem;margin-top:0.4rem;">{{ form.languages.errors|join:", " }}</p>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.5rem;height:100%;">
+            <label class="form-label fw-semibold mb-1" style="color:var(--ay-text);font-size:0.9rem;">
+              Nota de disponibilidad
+            </label>
+            <p style="color:var(--ay-text-muted);font-size:0.8rem;margin-bottom:0.6rem;">
+              Cuándo sueles estar disponible.
+            </p>
+            <input type="text"
+                   name="availability_note"
+                   maxlength="200"
+                   value="{{ form.availability_note.value|default:'' }}"
+                   placeholder="Ej: Disponible lunes a viernes de 18:00 a 21:00"
+                   style="width:100%;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);padding:0.6rem 0.9rem;font-size:0.9rem;outline:none;transition:border-color 0.2s;"
+                   onfocus="this.style.borderColor='var(--ay-secondary)'"
+                   onblur="this.style.borderColor='var(--ay-border)'">
+            {% if form.availability_note.errors %}
+              <p style="color:#e74c3c;font-size:0.8rem;margin-top:0.4rem;">{{ form.availability_note.errors|join:", " }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones -->
+      <div class="d-flex gap-3">
+        <button type="submit"
+                class="btn fw-semibold"
+                style="background:var(--ay-secondary);color:#fff;border:none;border-radius:var(--radius-sm);padding:0.7rem 2rem;font-size:0.95rem;">
+          Guardar cambios
+        </button>
+        <a href="{% url 'tutor_dashboard' %}"
+           class="btn fw-semibold"
+           style="background:transparent;color:var(--ay-text-muted);border:1px solid var(--ay-border);border-radius:var(--radius-sm);padding:0.7rem 1.5rem;font-size:0.95rem;">
+          Cancelar
+        </a>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- ── Panel de ayuda ── -->
+  <div class="col-lg-4">
+    <div style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.5rem;position:sticky;top:1rem;">
+      <h5 class="fw-bold mb-3" style="font-family:var(--font-display);font-size:1rem;color:var(--ay-text);">
+        💡 Consejos
+      </h5>
+      <ul style="padding-left:1.1rem;margin:0;color:var(--ay-text-muted);font-size:0.875rem;line-height:1.8;">
+        <li>Un titular claro aumenta la confianza del estudiante antes de leer tu bio.</li>
+        <li>Menciona tus logros concretos en "Sobre mí", no solo tu título.</li>
+        <li>En "Experiencia" incluye años, instituciones o logros concretos como tutor.</li>
+        <li>Las habilidades técnicas ayudan a los estudiantes a encontrarte por tecnología.</li>
+        <li>En "Metodología" indica si usas ejercicios prácticos, pizarrón virtual, material propio, etc.</li>
+        <li>La disponibilidad ayuda a los estudiantes a decidir si tus horarios encajan.</li>
+      </ul>
+
+      <div style="border-top:1px solid var(--ay-border);margin:1.25rem 0;"></div>
+
+      <p class="fw-semibold mb-2" style="font-size:0.85rem;color:var(--ay-text);">Vista previa</p>
+      <p style="font-size:0.8rem;color:var(--ay-text-muted);margin:0;">
+        Los estudiantes verán tu perfil en
+        <a href="{% url 'tutor_public_profile' request.user.id %}"
+           target="_blank"
+           style="color:var(--ay-secondary);text-decoration:none;">
+          esta página →
+        </a>
+      </p>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'academicTutoring/js/tutor_edit_public_profile.js' %}"></script>
+{% endblock %}

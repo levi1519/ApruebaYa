@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body %}
+
+<!-- ── NAVBAR PÚBLICO ── -->
+<nav class="navbar navbar-expand-md sticky-top" style="background:hsla(222,47%,6%,0.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--ay-border);">
+  <div class="container-xl">
+
+    <!-- Logo -->
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'home' %}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ay-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+      </svg>
+      <span style="font-family:var(--font-display);color:#fff;">
+        Aprueba<span style="color:var(--ay-primary);">YA</span>
+      </span>
+    </a>
+
+    <!-- Toggle mobile -->
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navPublic" aria-label="Menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navPublic">
+      <ul class="navbar-nav ms-auto align-items-center gap-1">
+
+        <!-- Botón tema -->
+        <li class="nav-item">
+          <button class="btn btn-sm btn-outline-secondary border-0 rounded-circle px-2"
+                  onclick="toggleTheme()" title="Cambiar tema" style="font-size:1rem;">
+            <span id="theme-icon">☀️</span>
+          </button>
+        </li>
+
+        {% block nav_auth_controls %}
+        <!-- Dropdown login -->
+        <li class="nav-item dropdown">
+          <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+            Iniciar sesión
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" style="background:var(--ay-surface);border-color:var(--ay-border);">
+            <li><span class="dropdown-header text-muted-ay" style="font-size:0.75rem;">Iniciar sesión como</span></li>
+            <li><a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'student_login' %}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--ay-primary)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+              Estudiante
+            </a></li>
+            <li><a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'tutor_login' %}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--ay-secondary)" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              Tutor
+            </a></li>
+          </ul>
+        </li>
+
+        <!-- Dropdown registro -->
+        <li class="nav-item dropdown">
+          <button class="btn btn-sm btn-azure dropdown-toggle" data-bs-toggle="dropdown">
+            Registrarse
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" style="background:var(--ay-surface);border-color:var(--ay-border);">
+            <li><span class="dropdown-header text-muted-ay" style="font-size:0.75rem;">Registrarse como</span></li>
+            <li><a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'register_client' %}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--ay-primary)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+              Estudiante
+            </a></li>
+            <li><a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'register_tutor' %}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--ay-secondary)" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              Tutor
+            </a></li>
+          </ul>
+        </li>
+        {% endblock %}
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ── CONTENIDO ── -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── FOOTER ── -->
+<footer style="border-top:1px solid var(--ay-border);padding:2.5rem 0;">
+  <div class="container-xl d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-2 fw-semibold" style="font-family:var(--font-display);">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ay-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+      </svg>
+      ApruebaYA
+    </div>
+    <p class="mb-0 text-muted-ay" style="font-size:0.875rem;">
+      © {% now "Y" %} ApruebaYA. Todos los derechos reservados.
+    </p>
+  </div>
+</footer>
+
+{% endblock %}

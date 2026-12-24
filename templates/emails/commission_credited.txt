@@ -1,0 +1,26 @@
+🎓 ApruebaYA - Tu comisión ha sido acreditada
+
+¡Hola, {{ tutor_name }}!
+
+Tu comisión por la sesión de {{ session_subject }}
+del {{ session_date|date:"d/m/Y" }} ha sido acreditada.
+
+MONTO ACREDITADO
+=================
+${{ amount }}
+
+DESTINO
+=======
+Cuenta {{ account_type }}: {{ masked_account }}
+{% if bank_name %}Banco: {{ bank_name }}{% endif %}
+{% if account_holder %}Titular: {{ account_holder }}{% endif %}
+
+🧪 Transacción simulada: Este es un crédito ficticio.
+No se ha realizado ningún movimiento de dinero real.
+
+Puedes ver el detalle de tus comisiones en tu panel de tutor.
+
+Saludos,
+El equipo de ApruebaYA
+
+© 2025 ApruebaYA. Todos los derechos reservados.

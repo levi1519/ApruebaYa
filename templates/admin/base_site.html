@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | ApruebaYA Admin{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">ApruebaYA</a></div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block extrastyle %}
+<link rel="stylesheet" href="{% static "admin_custom/css/base.css" %}">
+{% endblock %}
+
+{% block extrahead %}
+<script src="{% static "admin_custom/js/theme_override.js" %}"></script>
+{% endblock %}

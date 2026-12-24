@@ -1,0 +1,296 @@
+{% extends "dashboard_tutor.html" %}
+{% load static %}
+
+{% block page_title %}Revisar Simulacro{% endblock %}
+
+{% block extra_head %}
+<!-- Prism -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
+
+<link rel="stylesheet" href="{% static 'simulators/css/edit.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-1" style="font-family:var(--font-display);">🔍 Revisar Simulacro</h4>
+      <p class="mb-0" style="font-size:0.85rem;color:var(--ay-text-muted);">
+        {{ simulator.title }} — {{ simulator.question_count }} preguntas — 
+        Estado: <span class="badge" style="background:var(--ay-secondary-20);color:var(--ay-secondary);">{{ simulator.get_status_display }}</span>
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <form method="post" action="{% url 'simulators:approve' simulator.pk %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="btn-green" onclick="return confirm('¿Aprobar este simulacro?')">✅ Aprobar simulacro</button>
+      </form>
+      <form method="post" action="{% url 'simulators:reject' simulator.pk %}" class="m-0">
+        {% csrf_token %}
+        <div class="d-flex gap-2">
+          <input type="text" name="feedback" class="form-control form-control-sm" placeholder="Motivo del rechazo (opcional)" style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);width:200px;">
+          <button type="submit" class="btn-red" onclick="return confirm('¿Rechazar este simulacro?')">❌ Rechazar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {# ── Audit report ── #}
+  {% if audit_report.summary %}
+  <div class="audit-report">
+    <h6 class="fw-bold mb-2">📋 Reporte de Auditoría IA</h6>
+    <p class="mb-1" style="font-size:0.85rem;color:var(--ay-text);">{{ audit_report.summary }}</p>
+    <p class="mb-0" style="font-size:0.8rem;color:var(--ay-text-muted);">
+      Modificaciones: {{ audit_report.modifications_count|default:0 }} — 
+      Problemas encontrados: {{ audit_report.issues_found|length }}
+    </p>
+    {% if audit_report.issues_found %}
+    <details class="mt-2">
+      <summary style="font-size:0.8rem;color:var(--ay-primary);cursor:pointer;">Ver detalle de problemas</summary>
+      <div class="mt-2" style="font-size:0.8rem;">
+        {% for issue in audit_report.issues_found %}
+        <div class="p-2 mb-1 rounded-2" style="background:var(--ay-surface);border:1px solid var(--ay-border);">
+          <strong>Pregunta {{ issue.question_order }}:</strong> {{ issue.issue_types|join:", " }}<br>
+          <span style="color:var(--ay-text-muted);">{{ issue.action }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {# ── Agregar pregunta manual ── #}
+  {% if question_count < 30 %}
+  <div class="mb-4 p-3 rounded-3" style="background:var(--ay-surface-2);border:1px solid var(--ay-border);">
+    <h6 class="fw-bold mb-2">➕ Agregar pregunta manual</h6>
+    <form id="add-question-form" method="post" action="{% url 'simulators:question_inline_add' simulator.pk %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="row g-2">
+        <div class="col-12">
+          <input type="text" name="statement" class="form-control form-control-sm" placeholder="Enunciado" required style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+        </div>
+        <div class="col-6">
+          <input type="text" name="option_a" class="form-control form-control-sm" placeholder="Opción A" required style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+        </div>
+        <div class="col-6">
+          <input type="text" name="option_b" class="form-control form-control-sm" placeholder="Opción B" required style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+        </div>
+        <div class="col-6">
+          <input type="text" name="option_c" class="form-control form-control-sm" placeholder="Opción C" required style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+        </div>
+        <div class="col-6">
+          <input type="text" name="option_d" class="form-control form-control-sm" placeholder="Opción D" required style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+        </div>
+        <div class="col-3">
+          <select name="correct_option" class="form-select form-select-sm" required style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+            <option value="">Correcta</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
+        </div>
+        <div class="col-3">
+          <select name="difficulty" class="form-select form-select-sm" required style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+            <option value="medium">Media</option>
+            <option value="low">Baja</option>
+            <option value="high">Alta</option>
+          </select>
+        </div>
+        <div class="col-6">
+          <input type="text" name="topic_tag" class="form-control form-control-sm" placeholder="Tema (topic_tag)" required style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+        </div>
+        <div class="col-12">
+          <input type="text" name="explanation" class="form-control form-control-sm" placeholder="Explicación" required style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn-gold btn-sm">➕ Agregar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+  {% else %}
+  <div class="mb-4 p-3 rounded-3" style="background:rgba(67,217,173,.08);border:1px solid rgba(67,217,173,.3);">
+    <p class="mb-0" style="font-size:0.85rem;color:#43D9AD;">
+      ✅ El simulacro ya tiene las 30 preguntas requeridas. No se pueden agregar más.
+    </p>
+  </div>
+  {% endif %}
+
+  {# ── Lista de preguntas ── #}
+  <h6 class="fw-bold mb-3">Preguntas ({{ question_count }})</h6>
+  <div id="questions-container">
+    {% for q in questions %}
+    <div class="sim-question-card" id="question-{{ q.pk }}">
+      <div class="sim-q-header">
+        <span>Pregunta {{ forloop.counter }}</span>
+        <div class="d-flex gap-2 align-items-center">
+          <span class="badge-diff-sim {{ q.difficulty }}">{{ q.get_difficulty_display }}</span>
+          <span style="font-size:0.7rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);padding:2px 8px;border-radius:10px;">{{ q.topic_tag }}</span>
+          <button type="button" class="btn-sm btn-gold" onclick="toggleEdit({{ q.pk }})" style="padding:2px 8px;font-size:0.7rem;">✏️</button>
+          <button type="button" class="btn-sm btn-red" onclick="deleteQuestion({{ q.pk }})" style="padding:2px 8px;font-size:0.7rem;">🗑️</button>
+        </div>
+      </div>
+      <div class="sim-q-body">
+        <div class="sim-q-statement sim-content" id="statement-{{ q.pk }}">{{ q.statement }}</div>
+        {% if q.image %}<img src="{{ q.image.url }}" style="max-width:140px;max-height:100px;border-radius:4px;margin-top:6px;">{% endif %}
+      </div>
+      <div class="sim-options-grid">
+        <div class="sim-option {% if q.correct_option == 'A' %}correct{% endif %}">
+          <span class="sim-option-letter">A)</span><span class="sim-content" id="opt-a-{{ q.pk }}">{{ q.option_a }}</span>
+          {% if q.option_a_image %}<img src="{{ q.option_a_image.url }}" style="max-width:140px;max-height:100px;border-radius:4px;margin-left:6px;">{% endif %}
+        </div>
+        <div class="sim-option {% if q.correct_option == 'B' %}correct{% endif %}">
+          <span class="sim-option-letter">B)</span><span class="sim-content" id="opt-b-{{ q.pk }}">{{ q.option_b }}</span>
+          {% if q.option_b_image %}<img src="{{ q.option_b_image.url }}" style="max-width:140px;max-height:100px;border-radius:4px;margin-left:6px;">{% endif %}
+        </div>
+        <div class="sim-option {% if q.correct_option == 'C' %}correct{% endif %}">
+          <span class="sim-option-letter">C)</span><span class="sim-content" id="opt-c-{{ q.pk }}">{{ q.option_c }}</span>
+          {% if q.option_c_image %}<img src="{{ q.option_c_image.url }}" style="max-width:140px;max-height:100px;border-radius:4px;margin-left:6px;">{% endif %}
+        </div>
+        <div class="sim-option {% if q.correct_option == 'D' %}correct{% endif %}">
+          <span class="sim-option-letter">D)</span><span class="sim-content" id="opt-d-{{ q.pk }}">{{ q.option_d }}</span>
+          {% if q.option_d_image %}<img src="{{ q.option_d_image.url }}" style="max-width:140px;max-height:100px;border-radius:4px;margin-left:6px;">{% endif %}
+        </div>
+      </div>
+      {% if q.explanation %}
+      <div class="sim-explanation">
+        <div class="sim-explanation-title">💡 Explicación</div>
+        <span class="sim-content" id="explanation-{{ q.pk }}">{{ q.explanation }}</span>
+      </div>
+      {% endif %}
+
+      {# Form de edición inline #}
+      <div class="edit-form" id="edit-form-{{ q.pk }}">
+        <div class="row g-2">
+          <div class="col-12">
+            <label style="font-size:.72rem;color:var(--ay-text-muted);display:block;margin-bottom:2px;">Enunciado</label>
+            <input type="text" id="edit-statement-{{ q.pk }}" value="{{ q.statement }}" placeholder="Enunciado">
+          </div>
+          <div class="col-12">
+            <label style="font-size:.72rem;color:var(--ay-text-muted);display:block;margin-bottom:2px;">Imagen de apoyo (enunciado)</label>
+            <div class="d-flex gap-2 align-items-start">
+              <label class="btn-sm" style="font-size:0.68rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);padding:2px 8px;border-radius:4px;cursor:pointer;display:inline-block;">
+                📎 Cargar imagen
+                <input type="file" accept="image/*" id="edit-statement-image-{{ q.pk }}" class="option-image-input"
+                       onchange="previewImage({{ q.pk }}, 'statement', this)"
+                       style="position:absolute;opacity:0;width:1px;height:1px;">
+              </label>
+              <button type="button" id="edit-remove-statement-image-{{ q.pk }}" onclick="markImageForDeletion({{ q.pk }}, 'image', this)" class="btn-sm" style="font-size:0.68rem;background:transparent;border:1px solid var(--ay-danger);color:var(--ay-danger);padding:2px 8px;border-radius:4px;cursor:pointer;display:{% if q.image %}inline-block{% else %}none{% endif %};">🗑️ Quitar</button>
+            </div>
+            <img id="edit-statement-image-preview-{{ q.pk }}"
+                 src="{% if q.image %}{{ q.image.url }}{% endif %}"
+                 style="max-width:200px;max-height:140px;border-radius:4px;display:block;margin-top:4px;{% if not q.image %}display:none;{% endif %}">
+          </div>
+          <div class="col-6">
+            <label style="font-size:.72rem;color:var(--ay-text-muted);display:block;margin-bottom:2px;">Opción A</label>
+            <div class="d-flex gap-2 align-items-start">
+              <input type="text" id="edit-opt-a-{{ q.pk }}" value="{{ q.option_a }}" style="flex:1;">
+              <label class="btn-sm" style="font-size:0.68rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);padding:2px 8px;border-radius:4px;cursor:pointer;display:inline-block;flex-shrink:0;">
+                📎 Cargar imagen
+                <input type="file" accept="image/*" id="edit-opt-a-image-{{ q.pk }}" class="option-image-input"
+                       onchange="previewImage({{ q.pk }}, 'a', this)"
+                       style="position:absolute;opacity:0;width:1px;height:1px;">
+              </label>
+              <button type="button" id="edit-remove-opt-a-image-{{ q.pk }}" onclick="markImageForDeletion({{ q.pk }}, 'option_a_image', this)" class="btn-sm" style="font-size:0.68rem;background:transparent;border:1px solid var(--ay-danger);color:var(--ay-danger);padding:2px 6px;border-radius:4px;cursor:pointer;flex-shrink:0;display:{% if q.option_a_image %}inline-block{% else %}none{% endif %};">🗑️</button>
+            </div>
+            <img id="edit-opt-a-image-preview-{{ q.pk }}"
+                 src="{% if q.option_a_image %}{{ q.option_a_image.url }}{% endif %}"
+                 style="max-width:140px;max-height:100px;border-radius:4px;display:block;margin-top:4px;{% if not q.option_a_image %}display:none;{% endif %}">
+          </div>
+          <div class="col-6">
+            <label style="font-size:.72rem;color:var(--ay-text-muted);display:block;margin-bottom:2px;">Opción B</label>
+            <div class="d-flex gap-2 align-items-start">
+              <input type="text" id="edit-opt-b-{{ q.pk }}" value="{{ q.option_b }}" style="flex:1;">
+              <label class="btn-sm" style="font-size:0.68rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);padding:2px 8px;border-radius:4px;cursor:pointer;display:inline-block;flex-shrink:0;">
+                📎 Cargar imagen
+                <input type="file" accept="image/*" id="edit-opt-b-image-{{ q.pk }}" class="option-image-input"
+                       onchange="previewImage({{ q.pk }}, 'b', this)"
+                       style="position:absolute;opacity:0;width:1px;height:1px;">
+              </label>
+              <button type="button" id="edit-remove-opt-b-image-{{ q.pk }}" onclick="markImageForDeletion({{ q.pk }}, 'option_b_image', this)" class="btn-sm" style="font-size:0.68rem;background:transparent;border:1px solid var(--ay-danger);color:var(--ay-danger);padding:2px 6px;border-radius:4px;cursor:pointer;flex-shrink:0;display:{% if q.option_b_image %}inline-block{% else %}none{% endif %};">🗑️</button>
+            </div>
+            <img id="edit-opt-b-image-preview-{{ q.pk }}"
+                 src="{% if q.option_b_image %}{{ q.option_b_image.url }}{% endif %}"
+                 style="max-width:140px;max-height:100px;border-radius:4px;display:block;margin-top:4px;{% if not q.option_b_image %}display:none;{% endif %}">
+          </div>
+          <div class="col-6">
+            <label style="font-size:.72rem;color:var(--ay-text-muted);display:block;margin-bottom:2px;">Opción C</label>
+            <div class="d-flex gap-2 align-items-start">
+              <input type="text" id="edit-opt-c-{{ q.pk }}" value="{{ q.option_c }}" style="flex:1;">
+              <label class="btn-sm" style="font-size:0.68rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);padding:2px 8px;border-radius:4px;cursor:pointer;display:inline-block;flex-shrink:0;">
+                📎 Cargar imagen
+                <input type="file" accept="image/*" id="edit-opt-c-image-{{ q.pk }}" class="option-image-input"
+                       onchange="previewImage({{ q.pk }}, 'c', this)"
+                       style="position:absolute;opacity:0;width:1px;height:1px;">
+              </label>
+              <button type="button" id="edit-remove-opt-c-image-{{ q.pk }}" onclick="markImageForDeletion({{ q.pk }}, 'option_c_image', this)" class="btn-sm" style="font-size:0.68rem;background:transparent;border:1px solid var(--ay-danger);color:var(--ay-danger);padding:2px 6px;border-radius:4px;cursor:pointer;flex-shrink:0;display:{% if q.option_c_image %}inline-block{% else %}none{% endif %};">🗑️</button>
+            </div>
+            <img id="edit-opt-c-image-preview-{{ q.pk }}"
+                 src="{% if q.option_c_image %}{{ q.option_c_image.url }}{% endif %}"
+                 style="max-width:140px;max-height:100px;border-radius:4px;display:block;margin-top:4px;{% if not q.option_c_image %}display:none;{% endif %}">
+          </div>
+          <div class="col-6">
+            <label style="font-size:.72rem;color:var(--ay-text-muted);display:block;margin-bottom:2px;">Opción D</label>
+            <div class="d-flex gap-2 align-items-start">
+              <input type="text" id="edit-opt-d-{{ q.pk }}" value="{{ q.option_d }}" style="flex:1;">
+              <label class="btn-sm" style="font-size:0.68rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);padding:2px 8px;border-radius:4px;cursor:pointer;display:inline-block;flex-shrink:0;">
+                📎 Cargar imagen
+                <input type="file" accept="image/*" id="edit-opt-d-image-{{ q.pk }}" class="option-image-input"
+                       onchange="previewImage({{ q.pk }}, 'd', this)"
+                       style="position:absolute;opacity:0;width:1px;height:1px;">
+              </label>
+              <button type="button" id="edit-remove-opt-d-image-{{ q.pk }}" onclick="markImageForDeletion({{ q.pk }}, 'option_d_image', this)" class="btn-sm" style="font-size:0.68rem;background:transparent;border:1px solid var(--ay-danger);color:var(--ay-danger);padding:2px 6px;border-radius:4px;cursor:pointer;flex-shrink:0;display:{% if q.option_d_image %}inline-block{% else %}none{% endif %};">🗑️</button>
+            </div>
+            <img id="edit-opt-d-image-preview-{{ q.pk }}"
+                 src="{% if q.option_d_image %}{{ q.option_d_image.url }}{% endif %}"
+                 style="max-width:140px;max-height:100px;border-radius:4px;display:block;margin-top:4px;{% if not q.option_d_image %}display:none;{% endif %}">
+          </div>
+          <input type="hidden" id="edit-delete-images-{{ q.pk }}" value="">
+          <div class="col-3">
+            <select id="edit-correct-{{ q.pk }}">
+              <option value="A" {% if q.correct_option == 'A' %}selected{% endif %}>A</option>
+              <option value="B" {% if q.correct_option == 'B' %}selected{% endif %}>B</option>
+              <option value="C" {% if q.correct_option == 'C' %}selected{% endif %}>C</option>
+              <option value="D" {% if q.correct_option == 'D' %}selected{% endif %}>D</option>
+            </select>
+          </div>
+          <div class="col-3">
+            <select id="edit-difficulty-{{ q.pk }}">
+              <option value="low" {% if q.difficulty == 'low' %}selected{% endif %}>Baja</option>
+              <option value="medium" {% if q.difficulty == 'medium' %}selected{% endif %}>Media</option>
+              <option value="high" {% if q.difficulty == 'high' %}selected{% endif %}>Alta</option>
+            </select>
+          </div>
+          <div class="col-6"><input type="text" id="edit-topic-{{ q.pk }}" value="{{ q.topic_tag }}" placeholder="Tema"></div>
+          <div class="col-12">
+            <label style="font-size:.72rem;color:var(--ay-text-muted);display:block;margin-bottom:2px;">Explicación *</label>
+            <input type="text" id="edit-explanation-{{ q.pk }}" value="{{ q.explanation|default_if_none:'' }}" placeholder="Explicación" required>
+          </div>
+          <div class="col-12">
+            <button type="button" class="btn-gold btn-sm" onclick="saveEdit({{ q.pk }})">💾 Guardar cambios</button>
+            <button type="button" class="btn-sm" onclick="cancelEdit({{ q.pk }})" style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);padding:0.35rem 0.75rem;font-size:0.8rem;">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  window.SIM_EDIT_CONFIG = {
+    editUrlTemplate: '{% url "simulators:question_inline_edit" simulator.pk 0 %}',
+    deleteUrlTemplate: '{% url "simulators:question_inline_delete" simulator.pk 0 %}'
+  };
+</script>
+<script src="{% static 'simulators/js/edit.js' %}"></script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+{% endblock %}

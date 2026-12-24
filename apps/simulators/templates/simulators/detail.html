@@ -1,0 +1,220 @@
+{% extends "dashboard_student.html" %}
+{% load static %}
+
+{% block page_title %}{{ simulator.title }}{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
+<link rel="stylesheet" href="{% static 'simulators/css/detail.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb" style="background:transparent;padding:0;">
+    <li class="breadcrumb-item">
+      <a href="{% url 'simulators:list' %}" style="color:var(--ay-primary);">Simuladores</a>
+    </li>
+    <li class="breadcrumb-item active" style="color:var(--ay-text-muted);">{{ simulator.title }}</li>
+  </ol>
+</nav>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+
+    <!-- Info del simulador -->
+    <div class="card mb-3" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <span class="badge rounded-pill px-3"
+                style="background:var(--ay-primary-20);color:var(--ay-primary);border:1px solid var(--ay-primary);">
+            {{ simulator.get_simulator_type_display }}
+          </span>
+          <small style="color:var(--ay-text-muted);">Creado: {{ simulator.created_at|date:"d/m/Y H:i" }}</small>
+        </div>
+        <h4 class="fw-bold mb-1" style="font-family:var(--font-display);">{{ simulator.title }}</h4>
+        <p style="color:var(--ay-text-muted);">{{ simulator.subject }}</p>
+
+        <div class="row g-2 mt-2 text-center">
+          <div class="{% if simulator.simulator_type == 'reinforcement' %}col-12{% else %}col-4{% endif %}">
+            <div style="font-size:1.8rem;font-weight:800;color:var(--ay-primary);">{{ questions.count }}</div>
+            <small style="color:var(--ay-text-muted);">Preguntas</small>
+          </div>
+          {% if simulator.simulator_type != 'reinforcement' %}
+          <div class="col-4">
+            <div style="font-size:1.8rem;font-weight:800;color:#43D9AD;">∞</div>
+            <small style="color:var(--ay-text-muted);">Intentos restantes</small>
+          </div>
+          <div class="col-4">
+            <div style="font-size:1.8rem;font-weight:800;color:var(--ay-secondary);">{{ attempts.count }}</div>
+            <small style="color:var(--ay-text-muted);">Intentos realizados</small>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if time_limit > 0 %}
+        <div class="mt-3 p-3 rounded-2"
+             style="background:var(--ay-primary-20);border:1px solid var(--ay-primary);">
+          <small style="color:var(--ay-primary);">⏱ Tiempo límite: {{ time_limit }} segundos por pregunta</small>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Historial de intentos -->
+    {% if attempts %}
+    <div class="card" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3" style="font-family:var(--font-display);">Historial de intentos</h5>
+        <div class="table-responsive attempts-scroll">
+          <table class="table mb-0" style="color:var(--ay-text);">
+            <thead>
+              <tr style="border-color:var(--ay-border);">
+                {% if simulator.simulator_type != 'reinforcement' %}
+                <th style="border-color:var(--ay-border);color:var(--ay-text-muted);font-size:0.8rem;text-transform:uppercase;">#</th>
+                {% endif %}
+                <th style="border-color:var(--ay-border);color:var(--ay-text-muted);font-size:0.8rem;text-transform:uppercase;">Fecha</th>
+                <th style="border-color:var(--ay-border);color:var(--ay-text-muted);font-size:0.8rem;text-transform:uppercase;">Puntaje</th>
+                <th style="border-color:var(--ay-border);color:var(--ay-text-muted);font-size:0.8rem;text-transform:uppercase;">Estado</th>
+                <th style="border-color:var(--ay-border);"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for attempt in attempts %}
+              <tr style="border-color:var(--ay-border);">
+                {% if simulator.simulator_type != 'reinforcement' %}
+                <td style="border-color:var(--ay-border);">{{ attempt.attempt_number }}</td>
+                {% endif %}
+                <td style="border-color:var(--ay-border);">{{ attempt.started_at|date:"d/m/Y H:i" }}</td>
+                <td style="border-color:var(--ay-border);">
+                  {% if attempt.score is not None %}
+                    <span style="color:{% if attempt.score >= 100 %}#43D9AD{% else %}var(--ay-danger){% endif %};font-weight:600;">
+                      {{ attempt.score|floatformat:1 }}%
+                    </span>
+                  {% else %}—{% endif %}
+                </td>
+                <td style="border-color:var(--ay-border);">
+                  <span class="badge rounded-pill px-2"
+                        style="background:var(--ay-primary-20);color:var(--ay-primary);border:1px solid var(--ay-primary);">
+                    {{ attempt.get_status_display }}
+                  </span>
+                </td>
+                <td style="border-color:var(--ay-border);">
+                    {% if attempt.status == 'completed' %}
+                    <a href="{% url 'simulators:results' simulator.pk attempt.pk %}"
+                       class="btn btn-sm"
+                       style="background:var(--ay-surface-2);color:var(--ay-primary);border:1px solid var(--ay-primary);border-radius:var(--radius-sm);">
+                      Ver detalles del simulador
+                    </a>
+                    {% with reinf=simulator.reinforcements.first %}
+                      {% if attempt.has_weak_topics %}
+                        {% if reinf %}
+                        <form method="post" action="{% url 'simulators:start' reinf.pk %}" style="display:inline;">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-sm fw-semibold"
+                                  style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;border-radius:var(--radius-sm);">
+                            Realizar Refuerzo
+                          </button>
+                        </form>
+                        {% elif attempt.reinforcement_resolved_at %}
+                        <span class="btn btn-sm fw-semibold"
+                              style="background:var(--ay-surface-2);color:#43D9AD;border:1px solid #43D9AD;cursor:default;border-radius:var(--radius-sm);"
+                              title="Resolviste el refuerzo de este intento con 100% el {{ attempt.reinforcement_resolved_at|date:'d/m/Y H:i' }}">
+                          Refuerzo completado ✓
+                        </span>
+                        {% else %}
+                        <form method="post" action="{% url 'simulators:reinforce' simulator.pk attempt.pk %}" style="display:inline;">
+                          {% csrf_token %}
+                          <button type="button" class="btn btn-sm fw-semibold"
+                                  style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;border-radius:var(--radius-sm);"
+                                  onclick="if(confirm('Generar simulacro de refuerzo con las preguntas que fallaste? Estar\u00e1 listo al instante.')) this.form.submit()">
+                            Crear Refuerzo
+                          </button>
+                        </form>
+                        {% endif %}
+                      {% else %}
+                        <span class="btn btn-sm fw-semibold"
+                              style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);cursor:not-allowed;opacity:.6;border-radius:var(--radius-sm);"
+                              title="Disponible solo si fallaste alguna pregunta">
+                          Refuerzo no disponible
+                        </span>
+                      {% endif %}
+                    {% endwith %}
+                  {% elif attempt.status == 'in_progress' %}
+                    <a href="{% url 'simulators:attempt' simulator.pk attempt.pk %}"
+                       class="btn btn-sm fw-semibold"
+                       style="background:var(--ay-primary);color:#fff;border:none;border-radius:var(--radius-sm);">
+                      Continuar
+                    </a>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- CTA lateral -->
+  <div class="col-lg-4">
+    <div class="card" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+      <div class="card-body p-4 text-center">
+        {% if simulator.status == 'pending_approval' %}
+          <div class="p-3 rounded-2 mb-3"
+               style="background:hsla(48,96%,53%,0.1);border:1px solid var(--ay-secondary);">
+            <p class="mb-0" style="color:var(--ay-secondary);font-size:0.875rem;">
+              ⏳ Este simulador está pendiente de revisión del tutor.
+            </p>
+          </div>
+        {% elif simulator.status == 'rejected' %}
+          <div class="p-3 rounded-2 mb-3"
+               style="background:hsla(0,84%,60%,0.1);border:1px solid var(--ay-danger);">
+            <p class="mb-0" style="color:var(--ay-danger);font-size:0.875rem;">
+              ❌ Este simulador fue rechazado por tu tutor.
+              {% if simulator.tutor_feedback %}
+                <br><strong>Motivo:</strong> {{ simulator.tutor_feedback }}
+              {% endif %}
+            </p>
+          </div>
+        {% elif can_attempt %}
+          <p style="color:var(--ay-text-muted);font-size:0.875rem;" class="mb-3">
+            Puedes reintentar este simulacro las veces que necesites.
+          </p>
+          <form method="post" action="{% url 'simulators:start' simulator.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn w-100 fw-bold"
+                    style="background:var(--ay-primary);color:#fff;border:none;padding:0.85rem;border-radius:50px;font-size:1rem;">
+              🚀 Comenzar Simulador
+            </button>
+          </form>
+        {% else %}
+          <div class="p-3 rounded-2"
+               style="background:hsla(48,96%,53%,0.1);border:1px solid var(--ay-secondary);">
+            <p class="mb-0" style="color:var(--ay-secondary);font-size:0.875rem;">
+              Has agotado todos los intentos disponibles.
+            </p>
+          </div>
+        {% endif %}
+
+        <a href="{% url 'simulators:list' %}" class="btn w-100 mt-3"
+           style="background:var(--ay-surface-2);color:var(--ay-text);border:1px solid var(--ay-border);border-radius:50px;">
+          ← Volver
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+<script src="{% static 'simulators/js/detail.js' %}"></script>
+{% endblock %}

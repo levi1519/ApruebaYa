@@ -1,0 +1,362 @@
+{% extends "auth_base.html" %}
+{% load static %}
+{% load accounts_filters %}
+
+{% block auth_accent_color %}var(--ay-secondary){% endblock %}
+{% block auth_icon_bg %}var(--ay-secondary-20){% endblock %}
+{% block auth_btn_class %}background-color:var(--ay-secondary);color:hsl(222,47%,6%);border:none;font-weight:700;{% endblock %}
+
+{% block auth_icon %}
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="auth-accent">
+  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+  <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+</svg>
+{% endblock %}
+
+{% block auth_title %}Registro Tutor{% endblock %}
+{% block auth_subtitle %}Únete a nuestra red de tutores{% endblock %}
+
+{% block auth_form %}
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+
+  {% if form.errors %}
+  <div class="mb-3 p-3" style="background:hsla(0,84%,60%,0.1);border:1px solid var(--ay-danger);border-radius:var(--radius-sm);font-size:0.8rem;">
+    <strong style="color:var(--ay-danger);">⚠️ Corrige los siguientes errores:</strong>
+    <ul class="mb-0 mt-2" style="color:var(--ay-danger);padding-left:1.2rem;">
+      {% if form.name.errors %}<li><strong>Nombre y apellidos:</strong> {{ form.name.errors|join:", " }}</li>{% endif %}
+      {% if form.email.errors %}<li><strong>Correo:</strong> {{ form.email.errors|join:", " }}</li>{% endif %}
+      {% if form.birth_date.errors %}<li><strong>Fecha de nacimiento:</strong> {{ form.birth_date.errors|join:", " }}</li>{% endif %}
+      {% if form.cedula.errors %}<li><strong>Cédula:</strong> {{ form.cedula.errors|join:", " }}</li>{% endif %}
+      {% if form.declared_province.errors %}<li><strong>Provincia:</strong> {{ form.declared_province.errors|join:", " }}</li>{% endif %}
+      {% if form.declared_city.errors %}<li><strong>Ciudad:</strong> {{ form.declared_city.errors|join:", " }}</li>{% endif %}
+      {% if form.declared_city_manual.errors %}<li><strong>Ciudad manual:</strong> {{ form.declared_city_manual.errors|join:", " }}</li>{% endif %}
+      {% if form.employment_status.errors %}<li><strong>Situación laboral:</strong> {{ form.employment_status.errors|join:", " }}</li>{% endif %}
+      {% if form.education_level.errors %}<li><strong>Nivel educativo:</strong> {{ form.education_level.errors|join:", " }}</li>{% endif %}
+      {% if form.subjects_taught.errors %}<li><strong>Materias:</strong> {{ form.subjects_taught.errors|join:", " }}</li>{% endif %}
+      {% if form.cv_file.errors %}<li><strong>CV:</strong> {{ form.cv_file.errors|join:", " }}</li>{% endif %}
+      {% if form.knowledge_document_file.errors %}<li><strong>Justificación de conocimientos:</strong> {{ form.knowledge_document_file.errors|join:", " }}</li>{% endif %}
+      {% if form.education_certificate_file.errors %}<li><strong>Certificado educativo:</strong> {{ form.education_certificate_file.errors|join:", " }}</li>{% endif %}
+      {% if form.institutional_credential_file.errors %}<li><strong>Credencial institucional:</strong> {{ form.institutional_credential_file.errors|join:", " }}</li>{% endif %}
+      {% if form.avatar.errors %}<li><strong>Foto de perfil:</strong> {{ form.avatar.errors|join:", " }}</li>{% endif %}
+      {% if form.institution_manual.errors %}<li><strong>Institución:</strong> {{ form.institution_manual.errors|join:", " }}</li>{% endif %}
+      {% if form.phone_number.errors %}<li><strong>Teléfono:</strong> {{ form.phone_number.errors|join:", " }}</li>{% endif %}
+      {% if form.password1.errors %}<li><strong>Contraseña:</strong> {{ form.password1.errors|join:", " }}</li>{% endif %}
+      {% if form.password2.errors %}<li><strong>Confirmar contraseña:</strong> {{ form.password2.errors|join:", " }}</li>{% endif %}
+      {% if form.non_field_errors %}<li>{{ form.non_field_errors|join:", " }}</li>{% endif %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="mb-3">
+    <label for="{{ form.name.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.name.label }}</label>
+    {{ form.name }}
+    {% if form.name.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.name.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.email.label }}</label>
+    {{ form.email }}
+    {% if form.email.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.email.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.birth_date.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.birth_date.label }}</label>
+    {{ form.birth_date }}
+    {% if form.birth_date.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.birth_date.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.cedula.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.cedula.label }} <span style="color:var(--ay-danger);">*</span>
+    </label>
+    {{ form.cedula }}
+    <div style="font-size:0.78rem;color:var(--ay-text-muted);">{{ form.cedula.help_text }}</div>
+    {% if form.cedula.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.cedula.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3" id="tutor_id_document_section">
+    <label for="{{ form.id_document_file.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.id_document_file.label }}
+      {% if config.require_tutor_id_document %}<span style="color:var(--ay-danger);">*</span>{% endif %}
+    </label>
+    {{ form.id_document_file }}
+    <div style="font-size:0.78rem;color:var(--ay-text-muted);">{{ form.id_document_file.help_text }}</div>
+    {% if form.id_document_file.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.id_document_file.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.declared_province.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.declared_province.label }} <span style="color:var(--ay-danger);">*</span>
+    </label>
+    {{ form.declared_province }}
+    {% if form.declared_province.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.declared_province.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.declared_city.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.declared_city.label }} <span style="color:var(--ay-danger);">*</span>
+    </label>
+    {{ form.declared_city }}
+    {% if form.declared_city.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.declared_city.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3" id="manual_city_section" style="display:none;">
+    <label for="{{ form.declared_city_manual.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.declared_city_manual.label }} <span style="color:var(--ay-danger);">*</span>
+    </label>
+    {{ form.declared_city_manual }}
+    <div style="font-size:0.78rem;color:var(--ay-text-muted);">Ingresa el nombre de tu ciudad si no aparece en la lista.</div>
+    {% if form.declared_city_manual.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.declared_city_manual.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.employment_status.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.employment_status.label }} <span style="color:var(--ay-danger);">*</span>
+    </label>
+    {{ form.employment_status }}
+    {% if form.employment_status.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.employment_status.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.education_level.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.education_level.label }} <span style="color:var(--ay-danger);">*</span>
+    </label>
+    {{ form.education_level }}
+    {% if form.education_level.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.education_level.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.education_certificate_file.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.education_certificate_file.label }}
+      {% if config.require_tutor_education_certificate %}
+        <span style="color:var(--ay-danger);font-weight:700;">* Obligatorio</span>
+      {% else %}
+        <span style="color:var(--ay-text-muted);">(Opcional)</span>
+      {% endif %}
+    </label>
+    {{ form.education_certificate_file }}
+    <small style="color:var(--ay-text-muted);font-size:0.78rem;">PDF, JPG, PNG · Máx {{ config.max_file_size_mb }}MB</small>
+    {% if form.education_certificate_file.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.education_certificate_file.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3" id="institution_section" style="display:none;">
+    <label class="form-label fw-semibold" style="font-size:0.875rem;">Institución donde eres docente activo</label>
+    {{ form.institution_id }}
+    <input type="text" id="institution_search" class="form-control mb-2"
+           placeholder="Busca tu universidad o institución..." autocomplete="off">
+    <div id="institution_results" class="list-group" style="max-height:200px;overflow-y:auto;"></div>
+    <div class="mt-2" id="manual_institution_section" style="display:none;">
+      {{ form.institution_manual }}
+      <small style="color:var(--ay-text-muted);">Si tu institución no aparece, ingrésala manualmente.</small>
+    </div>
+  </div>
+
+  <div class="mb-3" id="institutional_credential_section" style="display:none;">
+    <label for="{{ form.institutional_credential_file.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.institutional_credential_file.label }}
+      {% if config.require_tutor_institutional_credential %}
+        <span style="color:var(--ay-danger);font-weight:700;">* Obligatorio</span>
+      {% else %}
+        <span style="color:var(--ay-text-muted);">(Opcional)</span>
+      {% endif %}
+    </label>
+    {{ form.institutional_credential_file }}
+    <small style="color:var(--ay-text-muted);font-size:0.78rem;">PDF, JPG, PNG · Máx {{ config.max_file_size_mb }}MB</small>
+    {% if form.institutional_credential_file.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.institutional_credential_file.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.knowledge_document_file.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.knowledge_document_file.label }}
+      {% if config.require_tutor_knowledge_document %}
+        <span style="color:var(--ay-danger);font-weight:700;">* Obligatorio</span>
+      {% else %}
+        <span style="color:var(--ay-text-muted);">(Opcional)</span>
+      {% endif %}
+    </label>
+    <div id="drop-zone"
+         style="border:2px dashed var(--ay-border);border-radius:var(--radius);
+                padding:32px 20px;text-align:center;cursor:pointer;
+                background:var(--ay-surface-2);transition:border-color .2s,background .2s;"
+         onclick="document.getElementById('id_knowledge_document_file').click()"
+         ondragover="event.preventDefault();this.style.borderColor='var(--ay-primary)'"
+         ondragleave="this.style.borderColor='var(--ay-border)'"
+         ondrop="handleDrop(event)">
+      <div style="font-size:2rem;margin-bottom:8px;">📎</div>
+      <p style="color:var(--ay-text);font-weight:600;margin:0 0 4px;">
+        Haz clic o arrastra tus PDFs aquí
+      </p>
+      <p style="color:var(--ay-text-muted);font-size:.85rem;margin:0;">
+        Máximo 5 archivos · Solo PDF · Máximo {{ config.max_file_size_mb }}MB por archivo
+      </p>
+    </div>
+    {{ form.knowledge_document_file }}
+    <div id="file-list" style="margin-top:12px;display:none;">
+      <p style="font-size:.82rem;font-weight:700;color:var(--ay-text-muted);
+                 text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">
+        Archivos seleccionados
+      </p>
+      <div id="file-items"></div>
+    </div>
+    {% if form.knowledge_document_file.help_text %}
+      <div class="form-text">{{ form.knowledge_document_file.help_text }}</div>
+    {% endif %}
+    {% if form.knowledge_document_file.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.knowledge_document_file.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.cv_file.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.cv_file.label }}
+      {% if config.require_tutor_cv %}
+        <span style="color:var(--ay-danger);font-weight:700;">* Obligatorio</span>
+      {% else %}
+        <span style="color:var(--ay-text-muted);">(Opcional)</span>
+      {% endif %}
+    </label>
+    {{ form.cv_file }}
+    <small style="color:var(--ay-text-muted);font-size:0.78rem;">Solo PDF · Máx {{ config.max_file_size_mb }}MB</small>
+    <div class="form-text">{{ form.cv_file.help_text }}</div>
+    {% if form.cv_file.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.cv_file.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.phone_number.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.phone_number.label }} <span style="color:var(--ay-text-muted);">(Opcional)</span>
+    </label>
+    {{ form.phone_number }}
+    <div style="font-size:0.78rem;color:var(--ay-text-muted);">{{ form.phone_number.help_text }}</div>
+    {% if form.phone_number.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.phone_number.errors }}</div>{% endif %}
+  </div>
+
+  <div class="subjects-section mb-4">
+    <label class="form-label fw-bold">Materias que enseñas <span style="color: #ef4444;">*</span></label>
+    <div class="form-text mb-3" style="color: var(--ay-text-muted);">Selecciona hasta 5 materias de las categorías disponibles</div>
+
+    {% if form.subjects_taught.errors %}
+      <div class="alert alert-danger mb-3">{{ form.subjects_taught.errors }}</div>
+    {% endif %}
+
+    {% with selected_subject_ids=form.subjects_taught.value|selected_ids %}
+    <div class="accordion" id="subjectsAccordion" style="background: transparent; max-height: 420px; overflow-y: auto;">
+      {% regroup form.subjects_taught.field.queryset by knowledge_area as area_list %}
+      {% for area in area_list %}
+      <div class="accordion-item" style="background: var(--ay-surface); border: 1px solid var(--ay-border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+        <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+          <button class="accordion-button collapsed fw-bold" type="button"
+                  data-bs-toggle="collapse" data-bs-target="#collapse{{ forloop.counter }}"
+                  aria-expanded="false" aria-controls="collapse{{ forloop.counter }}"
+                  style="background: linear-gradient(135deg, rgba(108, 99, 255, 0.15) 0%, rgba(108, 99, 255, 0.05) 100%); color: var(--ay-text); padding: 16px 20px; font-size: 1rem; border: none; box-shadow: none;">
+            <span style="flex-grow: 1;">{{ area.grouper|default:"General" }}</span>
+            <span class="badge rounded-pill ms-2" style="background: var(--ay-secondary); color: hsl(222,47%,6%); font-size: 0.85rem; padding: 6px 12px;">
+              {{ area.list|length }}
+            </span>
+          </button>
+        </h2>
+        <div id="collapse{{ forloop.counter }}" class="accordion-collapse collapse" aria-labelledby="heading{{ forloop.counter }}" data-bs-parent="#subjectsAccordion">
+          <div class="accordion-body" style="background: var(--ay-surface); padding: 20px; max-height: 300px; overflow-y: auto;">
+            <div class="row g-3">
+              {% for subject in area.list %}
+              <div class="col-md-6">
+                <div class="subject-card form-check p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; transition: all 0.2s ease; cursor: pointer;" onmouseover="this.style.background='rgba(108,99,255,0.1)'; this.style.borderColor='var(--ay-primary)';" onmouseout="this.style.background='rgba(255,255,255,0.03)'; this.style.borderColor='rgba(255,255,255,0.1)';">
+                  <input class="form-check-input subject-checkbox" type="checkbox" name="subjects_taught" value="{{ subject.id }}" id="subject_{{ subject.id }}" {% if subject.id|stringformat:"s" in selected_subject_ids %}checked{% endif %} style="width: 20px; height: 20px; margin-right: 12px; cursor: pointer;">
+                  <label class="form-check-label w-100" for="subject_{{ subject.id }}" style="color: rgba(255,255,255,0.9); cursor: pointer; font-size: 0.95rem; margin: 0;">
+                    {{ subject.name }}
+                  </label>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div id="subject-counter" class="mt-3 text-end" style="color: var(--ay-text-muted); font-size: 0.9rem;">
+      <span id="count">0</span> de 5 materias seleccionadas
+    </div>
+  </div>
+  {% endwith %}
+
+  <div class="mb-3">
+    <label for="{{ form.bio.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.bio.label }}</label>
+    {{ form.bio }}
+    {% if form.bio.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.bio.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.experience.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.experience.label }}</label>
+    {{ form.experience }}
+    {% if form.experience.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.experience.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.avatar.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.avatar.label }}
+      {% if config.require_tutor_photo %}
+        <span style="color:var(--ay-danger);font-weight:700;">* Obligatorio</span>
+      {% else %}
+        <span style="color:var(--ay-text-muted);">(Opcional)</span>
+      {% endif %}
+    </label>
+    {{ form.avatar }}
+    <small style="color:var(--ay-text-muted);font-size:0.78rem;">JPG, PNG · Máx 5MB</small>
+    {% if form.avatar.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.avatar.errors }}</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label for="{{ form.password1.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.password1.label }}</label>
+    <div class="pw-wrap">
+      {{ form.password1 }}
+      <button type="button" class="toggle-pw" data-target="{{ form.password1.id_for_label }}" aria-label="Mostrar u ocultar contraseña">
+        <svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="eye-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="5" y1="5" x2="19" y2="19"/></svg>
+      </button>
+    </div>
+    {% if form.password1.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.password1.errors }}</div>{% endif %}
+    {% include "accounts/_password_requirements.html" %}
+  </div>
+
+  <div class="mb-4">
+    <label for="{{ form.password2.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.password2.label }}</label>
+    <div class="pw-wrap">
+      {{ form.password2 }}
+      <button type="button" class="toggle-pw" data-target="{{ form.password2.id_for_label }}" aria-label="Mostrar u ocultar confirmación de contraseña">
+        <svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="eye-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="5" y1="5" x2="19" y2="19"/></svg>
+      </button>
+    </div>
+    {% if form.password2.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.password2.errors }}</div>{% endif %}
+  </div>
+
+  <button type="submit" class="btn w-100 fw-bold auth-btn" style="padding:0.75rem;">
+    Crear cuenta de Tutor
+  </button>
+</form>
+{% endblock %}
+
+{% block auth_links %}
+<p class="mb-0">
+  ¿Ya tienes cuenta?
+  <a href="{% url 'tutor_login' %}" class="auth-link fw-semibold text-decoration-none">
+    Inicia sesión
+  </a>
+</p>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.REGISTER_TUTOR_CONFIG = {
+    employmentStatusId: '{{ form.employment_status.id_for_label }}',
+    provinceFieldId: '{{ form.declared_province.id_for_label }}',
+    cityFieldId: '{{ form.declared_city.id_for_label }}',
+    institutionIdFieldId: '{{ form.institution_id.id_for_label }}',
+    provinceCityMap: {{ province_city_map_json|safe }}
+  };
+</script>
+<script src="{% static 'accounts/js/register_tutor.js' %}"></script>
+<script src="{% static 'accounts/js/password_toggle.js' %}"></script>
+<script src="{% static 'accounts/js/password_strength.js' %}"></script>
+{% endblock %}

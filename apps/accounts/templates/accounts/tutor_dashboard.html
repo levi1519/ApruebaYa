@@ -1,0 +1,528 @@
+{% extends "dashboard_tutor.html" %}
+{% load static %}
+
+{% block page_title %}Mi Panel{% endblock %}
+
+{% block content %}
+
+<!-- Bienvenida -->
+<div class="d-flex align-items-center gap-3 mb-4">
+  {% if user.tutor_profile.avatar %}
+    <img src="{{ user.tutor_profile.avatar.url }}"
+         style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid var(--ay-secondary);flex-shrink:0;"
+         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+         style="width:48px;height:48px;background:var(--ay-secondary-20);font-weight:800;color:var(--ay-secondary);font-size:1.2rem;display:none!important;">
+      {{ user.name|slice:":1"|upper }}
+    </div>
+  {% else %}
+    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+         style="width:48px;height:48px;background:var(--ay-secondary-20);font-weight:800;color:var(--ay-secondary);font-size:1.2rem;">
+      {{ user.name|slice:":1"|upper }}
+    </div>
+  {% endif %}
+  <div>
+    <h4 class="mb-0 fw-bold" style="font-family:var(--font-display);">
+      Hola, {{ user.name }}!
+    </h4>
+    <p class="mb-0" style="font-size:0.875rem;color:var(--ay-text-muted);">
+      Panel de tutor
+    </p>
+  </div>
+</div>
+
+<!-- Alerta de bienvenida (primera vez aprobado) -->
+{% if show_welcome %}
+<div class="alert alert-dismissible fade show d-flex align-items-center gap-3 mb-4 auto-dismiss-banner"
+     role="alert"
+     style="background:hsla(160,60%,50%,0.12);border:1px solid #43D9AD;border-radius:var(--radius);">
+  <span style="font-size:2rem;">🎉</span>
+  <div>
+    <strong style="color:#43D9AD;">¡Bienvenido a ApruebaYA, {{ user.name }}!</strong><br>
+    <span style="color:var(--ay-text-muted);font-size:0.875rem;">
+      Tu cuenta ha sido aprobada. Completa tu perfil y agrega tus materias para aparecer en búsquedas.
+    </span>
+  </div>
+  <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<!-- Recordatorios de clase por empezar -->
+{% if upcoming_reminder %}
+  {% for sess in upcoming_reminder %}
+  <div class="alert alert-dismissible d-flex align-items-center gap-3 mb-3 auto-dismiss-banner"
+       style="background:hsla(48,96%,53%,0.1);border:1px solid var(--ay-secondary);border-radius:var(--radius);">
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar" style="position:absolute;top:0.75rem;right:0.75rem;"></button>
+    <span style="font-size:2rem;">⏰</span>
+    <div>
+      <strong style="color:var(--ay-secondary);">Clase por empezar</strong><br>
+      <span style="color:var(--ay-text-muted);font-size:0.875rem;">
+        {{ sess.subject }} con <strong style="color:var(--ay-text);">{{ sess.client.name }}</strong>
+        el {{ sess.scheduled_date|date:"d/m/Y" }} a las {{ sess.scheduled_time|time:"H:i" }}
+        {% if sess.meeting_url and sess.can_join_meeting %}
+          — <a href="{% url 'meeting_room' sess.id %}" style="color:var(--ay-secondary);font-weight:600;">Entrar ahora</a>
+        {% elif sess.meeting_url %}
+          — <span style="color:var(--ay-text-muted);font-size:0.78rem;">Disponible 10 min antes - 2h después</span>
+        {% endif %}
+      </span>
+    </div>
+  </div>
+  {% endfor %}
+{% endif %}
+
+<!-- Notificaciones in-app (AJAX) -->
+{# Always-present CSRF token so the dismiss POST works even when no session form renders one #}
+{% csrf_token %}
+<div id="notifications-container"></div>
+
+<!-- Próximas clases confirmadas -->
+<div class="card mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+  <div class="card-body p-4">
+    <h5 class="fw-bold mb-3" style="font-family:var(--font-display);">📅 Mis Clases Próximas</h5>
+    <div id="upcoming-sessions-container">
+    {% if upcoming_sessions %}
+      <div class="table-responsive">
+        <table class="table mb-0" style="color:var(--ay-text);">
+          <thead>
+            <tr style="border-color:var(--ay-border);">
+              <th style="color:var(--ay-text-muted);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:.05em;border-color:var(--ay-border);">Estudiante</th>
+              <th style="color:var(--ay-text-muted);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:.05em;border-color:var(--ay-border);">Materia</th>
+              <th style="color:var(--ay-text-muted);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:.05em;border-color:var(--ay-border);">Fecha</th>
+              <th style="color:var(--ay-text-muted);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:.05em;border-color:var(--ay-border);">Hora</th>
+              <th style="color:var(--ay-text-muted);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:.05em;border-color:var(--ay-border);">Plataforma</th>
+              <th style="color:var(--ay-text-muted);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:.05em;border-color:var(--ay-border);">Enlace</th>
+              <th style="color:var(--ay-text-muted);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:.05em;border-color:var(--ay-border);">Recursos</th>
+              <th style="color:var(--ay-text-muted);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:.05em;border-color:var(--ay-border);">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for session in upcoming_sessions %}
+            <tr data-session-id="{{ session.pk }}" style="border-color:var(--ay-border);">
+              <td style="vertical-align:middle;border-color:var(--ay-border);">
+                <div class="d-flex align-items-center gap-2">
+                  {% if session.client.client_profile.avatar %}
+                    <img src="{{ session.client.client_profile.avatar.url }}"
+                         style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+                  {% else %}
+                    <div style="width:28px;height:28px;border-radius:50%;background:var(--ay-secondary-20);display:flex;align-items:center;justify-content:center;color:var(--ay-secondary);font-size:0.8rem;font-weight:700;flex-shrink:0;">
+                      {{ session.client.name|slice:":1" }}
+                    </div>
+                  {% endif %}
+                  <span style="max-width:160px;overflow-wrap:break-word;word-break:break-word;">{{ session.client.name }}</span>
+                </div>
+              </td>
+              <td style="vertical-align:middle;border-color:var(--ay-border);">
+                {{ session.subject_ref.name|default:"Sin materia" }}
+                {% if session.tutor.tutor_profile %}
+                  <br><small style="color:var(--ay-text-muted);">💰 ${{ session.tutor.tutor_profile.hourly_rate|default:"N/A" }}/hora</small>
+                {% endif %}
+              </td>
+              <td style="vertical-align:middle;border-color:var(--ay-border);white-space:nowrap;">
+                {{ session.scheduled_date|date:"d/m/Y" }}
+              </td>
+              <td style="vertical-align:middle;border-color:var(--ay-border);white-space:nowrap;">
+                {{ session.scheduled_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }}
+              </td>
+              <td style="vertical-align:middle;border-color:var(--ay-border);">
+                <span class="badge rounded-pill px-3"
+                      style="background:var(--ay-primary-20);color:var(--ay-primary);border:1px solid var(--ay-primary);">
+                  {{ session.get_meeting_platform_display }}
+                </span>
+              </td>
+              <td style="vertical-align:middle;border-color:var(--ay-border);">
+                <div class="d-flex flex-column align-items-start gap-1">
+                  <div class="session-meeting-btn">
+                  {% if session.meeting_url and session.can_join_meeting %}
+                    <a href="{% url 'meeting_room' session.id %}"
+                       class="btn btn-sm fw-semibold me-1"
+                       style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;border-radius:var(--radius-sm);">
+                      Iniciar
+                    </a>
+                  {% elif session.meeting_url %}
+                    <span class="btn btn-sm fw-semibold me-1"
+                          style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);cursor:not-allowed;opacity:.6;"
+                           title="Disponible desde 10 minutos antes hasta 2 horas después del inicio">
+                      Iniciar
+                    </span>
+                  {% endif %}
+                  </div>
+                  <button type="button" class="btn btn-sm"
+                          data-bs-toggle="modal" data-bs-target="#modalMeeting{{ session.id }}"
+                          style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);border-radius:var(--radius-sm);">
+                    ✏️ {% if session.meeting_url %}Cambiar{% else %}Agregar{% endif %}
+                  </button>
+                </div>
+
+                <!-- Modal meeting URL -->
+                <div class="modal fade" id="modalMeeting{{ session.id }}" tabindex="-1">
+                  <div class="modal-dialog">
+                    <div class="modal-content"
+                         style="background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+                      <div class="modal-header" style="border-color:var(--ay-border);">
+                        <h5 class="modal-title fw-bold" style="font-family:var(--font-display);">
+                          Enlace de reunión
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                style="filter:invert(1);"></button>
+                      </div>
+                      <form method="post" action="{% url 'update_meeting_url' session.id %}">
+                        {% csrf_token %}
+                        <div class="modal-body">
+                          <input type="url" name="meeting_url" class="form-control"
+                                 placeholder="https://meet.google.com/xxx-xxxx-xxx"
+                                 value="{{ session.meeting_url|default:'' }}"
+                                 style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);"
+                                 required>
+                        </div>
+                        <div class="modal-footer" style="border-color:var(--ay-border);">
+                          <button type="button" class="btn btn-sm"
+                                  data-bs-dismiss="modal"
+                                  style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);">
+                            Cancelar
+                          </button>
+                          <button type="submit" class="btn btn-sm fw-semibold"
+                                  style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;">
+                            Guardar
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td style="vertical-align:middle;border-color:var(--ay-border);">
+                {% if session.student_material %}
+                  <a href="{{ session.student_material.file.url }}?download"
+                     download="{{ session.student_material.filename }}"
+                     style="color:var(--ay-primary);font-weight:600;font-size:0.85rem;white-space:nowrap;">
+                    Ver recurso
+                  </a>
+                {% endif %}
+              </td>
+              <td style="vertical-align:middle;border-color:var(--ay-border);">
+                {% if session.can_reschedule %}
+                  <button type="button" class="btn btn-sm fw-semibold me-1"
+                          data-bs-toggle="modal"
+                          data-bs-target="#rescheduleModal{{ session.id }}"
+                          style="background:hsla(38,92%,50%,0.15);color:var(--ay-secondary);border:1px solid var(--ay-secondary);border-radius:var(--radius-sm);">
+                    📅 Reagendar
+                  </button>
+                {% endif %}
+                <div class="session-actions-btn d-inline">
+                {% if not session.can_reschedule %}
+                  {% if session.can_complete_now %}
+                <form method="post" action="{% url 'complete_session' session.id %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm fw-semibold me-1"
+                          onclick="return confirm('¿Marcar esta sesión como completada?')"
+                          style="background:hsla(160,60%,50%,0.15);color:#43D9AD;border:1px solid #43D9AD;border-radius:var(--radius-sm);">
+                    ✓ Completada
+                  </button>
+                </form>
+                  {% elif session.complete_window_expired %}
+                <span class="btn btn-sm fw-semibold me-1" style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);cursor:not-allowed;opacity:.6;">
+                  Plazo vencido
+                </span>
+                  {% else %}
+                <span class="btn btn-sm fw-semibold me-1" style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);cursor:not-allowed;opacity:.6;"
+                      title="La sesión está en curso o está a punto de comenzar">
+                  En curso
+                </span>
+                  {% endif %}
+                {% endif %}
+                </div>
+                <!-- Modal de reagendamiento -->
+                <div class="modal fade" id="rescheduleModal{{ session.id }}" tabindex="-1">
+                  <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content" style="background:var(--ay-surface);border:1px solid var(--ay-border);">
+                      <div class="modal-header" style="border-color:var(--ay-border);">
+                        <h5 class="modal-title" style="color:var(--ay-text);">📅 Reagendar sesión</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                      </div>
+                      <form method="post" action="{% url 'reschedule_session' session.id %}">
+                        {% csrf_token %}
+                        <div class="modal-body">
+                          <p style="color:var(--ay-text-muted);font-size:0.9rem;">
+                            Propón una nueva fecha y hora para esta sesión. El nuevo horario debe ser
+                            dentro de los próximos 7 días y el estudiante será notificado automáticamente.
+                          </p>
+                          <div class="mb-3">
+                            <label class="form-label fw-semibold" style="color:var(--ay-text);">Nueva fecha</label>
+                            <input type="date" name="new_date" class="form-control" required
+                                   style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);">
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label fw-semibold" style="color:var(--ay-text);">Nueva hora de inicio</label>
+                            <input type="time" name="new_time" class="form-control" required
+                                   style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);">
+                          </div>
+                          {% if session.reschedule_count > 0 %}
+                          <p style="color:var(--ay-text-muted);font-size:0.8rem;">
+                            Has usado {{ session.reschedule_count }} de 3 reagendamientos este mes.
+                          </p>
+                          {% endif %}
+                        </div>
+                        <div class="modal-footer" style="border-color:var(--ay-border);">
+                          <button type="button" class="btn btn-sm" data-bs-dismiss="modal"
+                                  style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);">
+                            Cancelar
+                          </button>
+                          <button type="submit" class="btn btn-sm fw-semibold"
+                                  style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;">
+                            Confirmar reagendamiento
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mb-0" style="color:var(--ay-text-muted);">No tienes clases programadas próximamente.</p>
+    {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Sesiones reagendadas -->
+{% if rescheduled_sessions %}
+<div class="card mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+  <div class="card-body p-4">
+    <h5 class="fw-bold mb-3" style="font-family:var(--font-display);">🔄 Sesiones Reagendadas</h5>
+    <div class="table-responsive">
+      <table class="table mb-0" style="color:var(--ay-text);">
+        <thead>
+          <tr style="border-color:var(--ay-border);">
+            <th style="color:var(--ay-text-muted);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:.05em;border-color:var(--ay-border);">Estudiante</th>
+            <th style="color:var(--ay-text-muted);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:.05em;border-color:var(--ay-border);">Materia</th>
+            <th style="color:var(--ay-text-muted);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:.05em;border-color:var(--ay-border);">Nueva Fecha</th>
+            <th style="color:var(--ay-text-muted);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:.05em;border-color:var(--ay-border);">Hora</th>
+            <th style="color:var(--ay-text-muted);font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:.05em;border-color:var(--ay-border);">Reagendamientos</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for session in rescheduled_sessions %}
+          <tr style="border-color:var(--ay-border);">
+            <td style="vertical-align:middle;border-color:var(--ay-border);">
+              <div class="d-flex align-items-center gap-2">
+                {% if session.client.client_profile.avatar %}
+                  <img src="{{ session.client.client_profile.avatar.url }}"
+                       style="width:28px;height:28px;border-radius:50%;object-fit:cover;">
+                {% else %}
+                  <div style="width:28px;height:28px;border-radius:50%;background:var(--ay-secondary-20);display:flex;align-items:center;justify-content:center;color:var(--ay-secondary);font-size:0.8rem;font-weight:700;">
+                    {{ session.client.name|slice:":1" }}
+                  </div>
+                {% endif %}
+                {{ session.client.name }}
+              </div>
+            </td>
+            <td style="vertical-align:middle;border-color:var(--ay-border);">
+              {{ session.subject_ref.name|default:"Sin materia" }}
+            </td>
+            <td style="vertical-align:middle;border-color:var(--ay-border);white-space:nowrap;">
+              {{ session.scheduled_date|date:"d/m/Y" }}
+              {% if session.original_scheduled_date %}
+              <br><small style="color:var(--ay-text-muted);font-size:0.75rem;">
+                Original: {{ session.original_scheduled_date|date:"d/m/Y" }}
+              </small>
+              {% endif %}
+            </td>
+            <td style="vertical-align:middle;border-color:var(--ay-border);white-space:nowrap;">
+              {{ session.scheduled_time|time:"H:i" }}
+            </td>
+            <td style="vertical-align:middle;border-color:var(--ay-border);">
+              <span class="badge rounded-pill px-3"
+                    style="background:hsla(38,92%,50%,0.15);color:var(--ay-secondary);border:1px solid var(--ay-secondary);">
+                {{ session.reschedule_count }}/3
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Historial de sesiones completadas -->
+<div class="card mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0" style="font-family:var(--font-display);">📚 Historial de Sesiones Completadas</h5>
+      {% if has_more_historial %}
+      <a href="{% url 'tutor_session_history' %}"
+         class="btn btn-sm fw-semibold"
+         style="background:var(--ay-primary-20);color:var(--ay-primary);border:1px solid var(--ay-primary);border-radius:var(--radius-sm);">
+        Ver todo ({{ historial_count }}) →
+      </a>
+      {% endif %}
+    </div>
+    {% if historial_sessions %}
+      <div class="row g-3 align-items-start">
+        {% for session in historial_sessions %}
+        <div class="col-md-6">
+          <div class="p-3 rounded-3 h-100"
+               style="background:var(--ay-surface-2);border:1px solid var(--ay-border);">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <h6 class="fw-bold mb-1" style="font-size:0.95rem;">{{ session.subject_ref.name|default:"Sin materia" }}</h6>
+                <p class="mb-1" style="font-size:0.8rem;color:var(--ay-text-muted);">
+                  Estudiante: {{ session.client.name }}
+                </p>
+                <p class="mb-0" style="font-size:0.78rem;color:var(--ay-text-muted);">
+                  {{ session.scheduled_date|date:"d/m/Y" }} · {{ session.scheduled_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }}
+                </p>
+              </div>
+            </div>
+            <div class="mt-2" style="font-size:0.78rem;color:var(--ay-text-muted);">
+              <span style="display:inline-flex;align-items:center;gap:4px;">✅ Recursos entregados</span>
+              <span style="margin:0 6px;color:var(--ay-border);">·</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;">✅ Comision liberada</span>
+              {% if session.has_approved_sim %}
+              <span style="margin:0 6px;color:var(--ay-border);">·</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;">🧪 Simulacro aprobado</span>
+              {% endif %}
+            </div>
+            <div class="mt-2 d-flex gap-2 flex-wrap">
+              <a href="{% url 'tutor_session_history' %}"
+                 class="btn btn-sm fw-semibold"
+                 style="background:transparent;color:var(--ay-primary);border:1px solid var(--ay-primary);border-radius:var(--radius-sm);font-size:0.8rem;">
+                Ver detalles en Mis Sesiones →
+              </a>
+              {% if not session.has_report %}
+              <button type="button" class="btn btn-sm"
+                      data-bs-toggle="modal" data-bs-target="#reportStudentModal{{ session.id }}"
+                      style="background:transparent;color:var(--ay-danger);border:1px solid var(--ay-danger);border-radius:var(--radius-sm);font-size:0.8rem;">
+                Reportar Estudiante
+              </button>
+              {% else %}
+              <span class="btn btn-sm"
+                    style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);cursor:not-allowed;opacity:.6;border-radius:var(--radius-sm);font-size:0.8rem;"
+                    title="Ya existe un reporte para esta sesion">
+                Reportado
+              </span>
+              {% endif %}
+            </div>
+
+            {# Modal: Reportar Estudiante (identico al de tutor_session_history.html) #}
+            <div class="modal fade" id="reportStudentModal{{ session.id }}" tabindex="-1">
+              <div class="modal-dialog">
+                <div class="modal-content" style="background:var(--ay-surface);border:1px solid var(--ay-border);">
+                  <div class="modal-header" style="border-color:var(--ay-border);">
+                    <h5 class="modal-title" style="color:var(--ay-text);">Reportar a {{ session.client.name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+                  <form method="post" action="{% url 'report_student' session.id %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                      <div class="mb-3">
+                        <label class="form-label fw-semibold" style="color:var(--ay-text);">Motivo</label>
+                        <select name="reason" class="form-select" required
+                                style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);">
+                          <option value="">Selecciona un motivo</option>
+                          {% for reason_value, reason_label in tutor_report_reason_choices %}
+                          <option value="{{ reason_value }}">{{ reason_label }}</option>
+                          {% endfor %}
+                        </select>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label fw-semibold" style="color:var(--ay-text);">Detalles</label>
+                        <textarea name="details" rows="4" class="form-control" required
+                                  placeholder="Describe lo ocurrido y agrega contexto suficiente para la revision."
+                                  style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);"></textarea>
+                      </div>
+                      <p style="font-size:0.78rem;color:var(--ay-text-muted);">
+                        Este reporte lo revisara administracion. El estudiante no vera tu identidad en la interfaz.
+                      </p>
+                    </div>
+                    <div class="modal-footer" style="border-color:var(--ay-border);">
+                      <button type="button" class="btn btn-sm" data-bs-dismiss="modal"
+                              style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);">
+                        Cancelar
+                      </button>
+                      <button type="submit" class="btn btn-sm fw-semibold"
+                              style="background:var(--ay-danger);color:#fff;border:none;">
+                        Enviar reporte
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="mb-0" style="color:var(--ay-text-muted);">No tienes sesiones completadas aun.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Perfil del tutor -->
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card h-100" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3" style="font-family:var(--font-display);">👤 Tu Información</h5>
+        <p class="mb-2"><strong>Nombre:</strong> {{ user.name }}</p>
+        <p class="mb-2"><strong>Email:</strong> {{ user.email }}</p>
+        <p class="mb-2"><strong>Tipo:</strong> Tutor</p>
+        <p class="mb-0"><strong>Miembro desde:</strong> {{ user.date_joined|date:"d/m/Y" }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3" style="font-family:var(--font-display);">📚 Tu Perfil de Tutor</h5>
+        {% if profile %}
+          <div class="mb-3">
+            <strong style="font-size:0.875rem;">Materias que enseñas:</strong>
+            <div class="mt-2 d-flex flex-wrap gap-1">
+              {% if profile.subjects_taught.all %}
+                {% for subject in profile.subjects_taught.all %}
+                  <span class="badge rounded-pill px-3"
+                        style="background:var(--ay-secondary-20);color:var(--ay-secondary);border:1px solid var(--ay-secondary);font-size:0.78rem;">
+                    {{ subject.name }}
+                  </span>
+                {% endfor %}
+              {% else %}
+                <p class="mb-0" style="color:var(--ay-text-muted);font-size:0.875rem;">
+                  📌 Aún no has seleccionado materias
+                </p>
+              {% endif %}
+            </div>
+          </div>
+          {% if profile.bio %}
+            <div class="mb-2">
+              <strong style="font-size:0.875rem;">Biografía:</strong>
+              <p class="mb-0" style="color:var(--ay-text-muted);font-size:0.875rem;">{{ profile.bio }}</p>
+            </div>
+          {% endif %}
+          {% if profile.experience %}
+            <div>
+              <strong style="font-size:0.875rem;">Experiencia:</strong>
+              <p class="mb-0" style="color:var(--ay-text-muted);font-size:0.875rem;">{{ profile.experience }}</p>
+            </div>
+          {% endif %}
+        {% else %}
+          <p class="mb-0" style="color:var(--ay-text-muted);">No se encontró información del perfil.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'accounts/js/tutor_dashboard.js' %}"></script>
+{% endblock %}

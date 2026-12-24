@@ -1,0 +1,63 @@
+.route-selector {
+  display:flex; gap:12px; flex-wrap:wrap; margin:12px 0;
+}
+.route-btn {
+  padding:10px 18px; border-radius:10px; border:1px solid var(--ay-primary);
+  background:var(--ay-surface-2); color:var(--ay-primary);
+  font-size:0.85rem; font-weight:600; cursor:pointer; transition:all .2s;
+  text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+}
+.route-btn:hover {
+  background:var(--ay-primary); color:#fff;
+}
+.commission-banner {
+  background:rgba(45,106,79,0.15); border:1px solid #2d6a4f;
+  border-radius:10px; padding:12px 16px; margin-top:12px;
+  color:#2d6a4f; font-weight:600; font-size:0.9rem;
+  display:flex; align-items:center; gap:8px;
+}
+.pdf-item {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:6px 12px; margin-bottom:4px; border-radius:6px;
+  background:var(--ay-surface); border:1px solid var(--ay-border);
+}
+.pdf-delete-btn {
+  background:none; border:none; color:var(--ay-danger); cursor:pointer;
+  font-size:0.85rem; padding:2px 6px; border-radius:4px;
+}
+.pdf-delete-btn:hover { background:rgba(193,18,31,0.1); }
+.form-readonly p {
+  margin:0; padding:6px 10px; background:var(--ay-surface);
+  border:1px solid var(--ay-border); border-radius:6px;
+  font-size:0.85rem; color:var(--ay-text);
+}
+.edit-toggle-btn {
+  font-size:0.75rem; padding:4px 10px; border-radius:6px;
+  background:var(--ay-surface-2); color:var(--ay-primary);
+  border:1px solid var(--ay-primary); cursor:pointer;
+}
+.edit-toggle-btn:hover { background:var(--ay-primary); color:#fff; }
+.checklist-item {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:3px 10px; border-radius:12px; font-size:0.72rem;
+}
+.checklist-done {
+  background:hsla(160,60%,50%,0.15); color:#43D9AD;
+}
+.checklist-pending {
+  background:rgba(255,255,255,0.06); color:var(--ay-text-muted);
+}
+.sim-status-badge {
+  display:inline-block; padding:3px 10px; border-radius:10px;
+  font-size:0.72rem; font-weight:600; margin-bottom:8px;
+}
+.sim-status-draft { background:rgba(255,209,102,0.15); color:var(--ay-secondary); }
+.sim-status-pending { background:rgba(108,99,255,0.15); color:var(--ay-primary); }
+.sim-status-audited { background:rgba(67,217,173,0.15); color:#43D9AD; }
+.sim-status-editing { background:rgba(255,101,132,0.15); color:var(--ay-danger); }
+.sim-status-approved { background:hsla(160,60%,50%,0.15); color:#2d6a4f; }
+.sim-status-rejected { background:rgba(193,18,31,0.15); color:#c1121f; }
+.attention-dot {
+  width:9px; height:9px; border-radius:50%; flex-shrink:0;
+  background:var(--ay-danger);
+}

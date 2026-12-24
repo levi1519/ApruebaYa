@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+{% endblock %}
+
+{% block body %}
+
+<div class="min-vh-100 d-flex flex-column" style="background:var(--ay-bg);">
+
+  <!-- Navbar mínima (rol dinámico) -->
+  <nav class="navbar px-4" style="background:var(--ay-surface);border-bottom:1px solid var(--ay-border);min-height:56px;">
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2"
+       href="{% if user.user_type == 'tutor' %}{% url 'tutor_dashboard' %}{% else %}{% url 'client_dashboard' %}{% endif %}"
+       style="font-family:var(--font-display);color:{% if user.user_type == 'tutor' %}var(--ay-secondary){% else %}var(--ay-primary){% endif %};text-decoration:none;">
+      {% if user.user_type == 'tutor' %}
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      {% else %}
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      {% endif %}
+      Aprueba<span style="color:var(--ay-text);">YA</span>
+    </a>
+    <div class="d-flex align-items-center gap-3 ms-auto">
+      <a href="{% if user.user_type == 'tutor' %}{% url 'tutor_dashboard' %}{% else %}{% url 'client_dashboard' %}{% endif %}"
+         style="font-size:0.875rem;color:var(--ay-text-muted);text-decoration:none;">
+        ← Mi Panel
+      </a>
+      <a href="{% url 'logout' %}"
+         style="font-size:0.875rem;color:var(--ay-text-muted);text-decoration:none;">
+        Cerrar sesión
+      </a>
+    </div>
+  </nav>
+
+  <!-- Contenido -->
+  <div class="flex-grow-1 d-flex align-items-center py-5">
+    <div class="container">
+
+      <div class="mx-auto p-4 p-md-5 rounded-4"
+           style="max-width:700px;background:var(--ay-surface);border:1px solid var(--ay-border);box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+
+        <!-- Icono central -->
+        <div class="text-center mb-4">
+          <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+               style="width:80px;height:80px;background:var(--ay-primary-20);border:2px solid var(--ay-primary);">
+            <i class="bi bi-camera-video-fill" style="font-size:2rem;color:var(--ay-primary);"></i>
+          </div>
+          <h2 class="fw-bold mb-1" style="font-family:var(--font-display);">
+            {{ session.subject_ref.name|default:"Sin materia" }}
+          </h2>
+          <span class="badge rounded-pill px-3 py-2"
+                style="background:var(--ay-primary-20);color:var(--ay-primary);border:1px solid var(--ay-primary);font-size:0.85rem;">
+            {{ session.get_meeting_platform_display }}
+          </span>
+        </div>
+
+        <!-- Info box -->
+        <div class="rounded-3 mb-4 overflow-hidden"
+             style="background:var(--ay-surface-2);border:1px solid var(--ay-border);">
+
+          <div class="d-flex align-items-center px-4 py-3" style="border-bottom:1px solid var(--ay-border);">
+            <i class="bi bi-person-fill me-3" style="color:var(--ay-primary);font-size:1.1rem;width:24px;"></i>
+            <span style="color:var(--ay-text-muted);font-weight:600;min-width:120px;font-size:0.875rem;">Tutor</span>
+            <span style="color:var(--ay-text);">{{ session.tutor.name }}</span>
+          </div>
+
+          <div class="d-flex align-items-center px-4 py-3" style="border-bottom:1px solid var(--ay-border);">
+            <i class="bi bi-person-check-fill me-3" style="color:var(--ay-primary);font-size:1.1rem;width:24px;"></i>
+            <span style="color:var(--ay-text-muted);font-weight:600;min-width:120px;font-size:0.875rem;">Estudiante</span>
+            <span style="color:var(--ay-text);">{{ session.client.name }}</span>
+          </div>
+
+          <div class="d-flex align-items-center px-4 py-3" style="border-bottom:1px solid var(--ay-border);">
+            <i class="bi bi-calendar-event me-3" style="color:var(--ay-primary);font-size:1.1rem;width:24px;"></i>
+            <span style="color:var(--ay-text-muted);font-weight:600;min-width:120px;font-size:0.875rem;">Fecha</span>
+            <span style="color:var(--ay-text);">{{ session.scheduled_date|date:"d/m/Y" }}</span>
+          </div>
+
+          <div class="d-flex align-items-center px-4 py-3" style="border-bottom:1px solid var(--ay-border);">
+            <i class="bi bi-clock-fill me-3" style="color:var(--ay-primary);font-size:1.1rem;width:24px;"></i>
+            <span style="color:var(--ay-text-muted);font-weight:600;min-width:120px;font-size:0.875rem;">Hora</span>
+            <span style="color:var(--ay-text);">{{ session.scheduled_time|time:"H:i" }} – {{ session.end_time|time:"H:i" }}</span>
+          </div>
+
+          <div class="d-flex align-items-center px-4 py-3"
+               style="{% if session.tutor.tutor_profile.hourly_rate or is_host and active_materials.count %}border-bottom:1px solid var(--ay-border);{% endif %}">
+            <i class="bi bi-hourglass-split me-3" style="color:var(--ay-primary);font-size:1.1rem;width:24px;"></i>
+            <span style="color:var(--ay-text-muted);font-weight:600;min-width:120px;font-size:0.875rem;">Duración</span>
+            <span style="color:var(--ay-text);">{{ session.duration }} min</span>
+          </div>
+
+          {% if session.tutor.tutor_profile.hourly_rate %}
+          <div class="d-flex align-items-center px-4 py-3" style="border-bottom:1px solid var(--ay-border);">
+            <i class="bi bi-currency-dollar me-3" style="color:var(--ay-secondary);font-size:1.1rem;width:24px;"></i>
+            <span style="color:var(--ay-text-muted);font-weight:600;min-width:120px;font-size:0.875rem;">Tarifa</span>
+            <span style="color:var(--ay-secondary);font-weight:600;">
+              ${{ session.tutor.tutor_profile.hourly_rate }} USD/hora
+            </span>
+          </div>
+          {% endif %}
+
+          {% if is_host and active_materials.count %}
+          <div class="d-flex align-items-start px-4 py-3">
+            <i class="bi bi-paperclip me-3 mt-1" style="color:var(--ay-primary);font-size:1.1rem;width:24px;"></i>
+            <div>
+              <span style="color:var(--ay-text-muted);font-weight:600;font-size:0.875rem;display:block;margin-bottom:4px;">Materiales</span>
+              {% for mat in active_materials %}
+                {% if mat.type == 'url' %}
+                  <a href="{{ mat.url }}" target="_blank"
+                     style="color:var(--ay-accent);font-size:0.875rem;display:block;">
+                    📎 Ver material {{ forloop.counter }}
+                  </a>
+                {% elif mat.type == 'file' and mat.file %}
+                  <a href="{{ mat.file.url }}" target="_blank"
+                     style="color:var(--ay-accent);font-size:0.875rem;display:block;">
+                    📎 {% if mat.filename %}{{ mat.filename }}{% else %}Ver material {{ forloop.counter }}{% endif %}
+                  </a>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Grabación -->
+        {% if session.recording_url %}
+        <div class="p-3 rounded-3 mb-4"
+             style="background:hsla(160,60%,50%,0.08);border-left:4px solid #43D9AD;">
+          <h6 class="fw-bold mb-2" style="color:#43D9AD;">
+            <i class="bi bi-camera-video me-1"></i> Grabación de la sesión
+          </h6>
+          <a href="{{ session.recording_url }}" target="_blank"
+             class="btn btn-sm fw-semibold"
+             style="background:#43D9AD;color:hsl(222,47%,6%);border:none;border-radius:var(--radius-sm);">
+            Ver / Descargar grabación
+          </a>
+          {% if session.video_expires_at %}
+          <p class="mb-0 mt-2" style="font-size:0.78rem;color:var(--ay-text-muted);">
+            Disponible hasta: {{ session.video_expires_at|date:"d/m/Y" }}
+          </p>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Notas -->
+        {% if session.notes %}
+        <div class="alert mb-4" style="background:var(--ay-surface-2);border:1px solid var(--ay-border);border-radius:var(--radius-sm);">
+          <h6 style="color:var(--ay-text);"><i class="bi bi-sticky-fill me-1"></i> Notas</h6>
+          <p class="mb-0" style="color:var(--ay-text-muted);font-size:0.875rem;">{{ session.notes }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Botón principal de unión -->
+        {% if session.meeting_url %}
+          {% if is_host %}
+          <a href="{{ session.meeting_url }}" target="_blank"
+             class="btn w-100 fw-bold mb-3"
+             style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;padding:1rem;border-radius:var(--radius-sm);font-size:1.1rem;">
+            <i class="bi bi-camera-video-fill me-2"></i> Iniciar Reunión (Host)
+          </a>
+          {% else %}
+          <a href="{{ session.meeting_url }}" target="_blank"
+             class="btn w-100 fw-bold mb-3"
+             style="background:var(--ay-primary);color:#fff;border:none;padding:1rem;border-radius:var(--radius-sm);font-size:1.1rem;">
+            <i class="bi bi-box-arrow-up-right me-2"></i> Unirse a la Reunión
+          </a>
+          {% endif %}
+        {% else %}
+        <div class="alert text-center mb-3"
+             style="background:hsla(48,96%,53%,0.1);border:1px solid var(--ay-secondary);border-radius:var(--radius-sm);">
+          <i class="bi bi-exclamation-triangle-fill me-1" style="color:var(--ay-secondary);"></i>
+          <span style="color:var(--ay-secondary);">
+            El enlace de reunión aún no está disponible. El tutor lo generará al confirmar la sesión.
+          </span>
+        </div>
+        {% endif %}
+
+        <!-- Volver -->
+        <div class="text-center mt-3">
+          <a href="{% if user.user_type == 'tutor' %}{% url 'tutor_dashboard' %}{% else %}{% url 'client_dashboard' %}{% endif %}"
+             style="font-size:0.875rem;color:var(--ay-text-muted);text-decoration:none;">
+            <i class="bi bi-arrow-left me-1"></i> Volver al Panel
+          </a>
+        </div>
+
+        <div class="text-center mt-3">
+          <small style="color:var(--ay-text-muted);font-size:0.78rem;">
+            <i class="bi bi-shield-check me-1"></i>
+            Conexión segura a través de {{ session.get_meeting_platform_display }}
+          </small>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

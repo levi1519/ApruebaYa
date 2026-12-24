@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body %}
+<div class="d-flex" id="ay-wrapper">
+
+  <!-- ── SIDEBAR TUTOR (gold) ── -->
+  <nav class="ay-sidebar sidebar-tutor" id="ay-sidebar" aria-label="Navegación tutor">
+
+    <!-- Brand -->
+    <div class="p-3 d-flex align-items-center border-bottom border-ay" style="min-height:56px;">
+      <a href="{% url 'tutor_dashboard' %}" class="d-flex align-items-center gap-2" style="text-decoration:none;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ay-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+        <span class="brand-text fw-bold" style="font-family:var(--font-display);color:var(--ay-secondary);">
+          Aprueba<span style="color:var(--ay-text);">YA</span>
+        </span>
+      </a>
+    </div>
+
+    <!-- Navigation -->
+    <div class="p-2 flex-grow-1 overflow-auto">
+      <ul class="nav flex-column gap-1">
+
+        <li class="nav-item">
+           <a href="{% url 'tutor_dashboard' %}"
+             class="nav-link {% if request.path == '/accounts/dashboard/tutor/' %}active{% endif %}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span class="nav-label">Dashboard</span>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a href="{% url 'tutor_availability' %}"
+             class="nav-link {% if 'horarios' in request.path %}active{% endif %}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h18"/><path d="M7 4v4"/><path d="M17 4v4"/><rect x="3" y="8" width="18" height="13" rx="2" ry="2"/></svg>
+            <span class="nav-label">Mis Horarios</span>
+          </a>
+        </li>
+
+        <li class="nav-item">
+           <a href="{% url 'tutor_session_history' %}"
+             class="nav-link {% if 'sessions' in request.path %}active{% endif %}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span class="nav-label">Mis Sesiones</span>
+          </a>
+        </li>
+
+        <li class="nav-item">
+           <a href="{% url 'manage_subjects' %}"
+             class="nav-link {% if 'subjects' in request.path %}active{% endif %}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+            <span class="nav-label">Mis Materias</span>
+          </a>
+        </li>
+
+        <li class="nav-item">
+           <a href="{% url 'user_profile' %}"
+             class="nav-link {% if 'profile' in request.path and 'public' not in request.path %}active{% endif %}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="nav-label">Mi Perfil</span>
+          </a>
+        </li>
+
+        <li class="nav-item">
+           <a href="{% url 'tutor_payout_settings' %}"
+             class="nav-link {% if 'payout-settings' in request.path %}active{% endif %}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <span class="nav-label">Método de Cobro</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Footer sidebar: perfil + logout -->
+    <div class="p-3 border-top border-ay">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        {% if request.user.tutor_profile.avatar %}
+          <img src="{{ request.user.tutor_profile.avatar.url }}"
+               style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--ay-secondary);flex-shrink:0;"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div style="width:34px;height:34px;border-radius:50%;background:var(--ay-secondary-20);display:none;align-items:center;justify-content:center;color:var(--ay-secondary);font-weight:700;font-size:0.9rem;flex-shrink:0;">
+            {{ request.user.name|default:request.user.email|slice:":1"|upper }}
+          </div>
+        {% else %}
+          <div style="width:34px;height:34px;border-radius:50%;background:var(--ay-secondary-20);display:flex;align-items:center;justify-content:center;color:var(--ay-secondary);font-weight:700;font-size:0.9rem;flex-shrink:0;">
+            {{ request.user.name|default:request.user.email|slice:":1"|upper }}
+          </div>
+        {% endif %}
+        <div class="brand-text overflow-hidden">
+          <p class="mb-0 fw-semibold text-truncate" style="font-size:0.875rem;font-family:var(--font-display);">
+            {{ request.user.get_full_name|default:request.user.email }}
+          </p>
+          <p class="mb-0 text-truncate text-muted-ay" style="font-size:0.75rem;">Tutor</p>
+        </div>
+      </div>
+      <a href="{% url 'logout' %}"
+         class="btn btn-sm w-100 d-flex align-items-center gap-2"
+         style="color:var(--ay-text-muted);background:transparent;border:1px solid var(--ay-border);">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span class="nav-label">Cerrar sesión</span>
+      </a>
+    </div>
+
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <div class="ay-main d-flex flex-column min-vh-100 w-100" id="ay-main">
+
+    <!-- Topbar -->
+    <div class="ay-topbar">
+      <button class="btn btn-sm border-0 p-1 me-2"
+              onclick="toggleSidebar()"
+              style="color:var(--ay-text-muted);" title="Toggle sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <h6 class="mb-0 fw-semibold" style="font-family:var(--font-display);">
+        {% block page_title %}Dashboard{% endblock %}
+      </h6>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-outline-secondary border-0 rounded-circle px-2"
+                onclick="toggleTheme()" style="font-size:0.9rem;" title="Cambiar tema">
+          <span id="theme-icon">☀️</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Contenido -->
+    <main class="flex-grow-1 p-4">
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="alert alert-{{ msg.tags }} alert-dismissible fade show auto-dismiss-banner" role="alert">
+            {{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+  </div>
+</div>
+{% endblock %}

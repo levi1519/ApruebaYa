@@ -1,0 +1,120 @@
+body {
+    background: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-family: 'DM Sans', sans-serif;
+}
+.container {
+    background: var(--surface);
+    border: 1px solid rgba(108, 99, 255, 0.2);
+    border-radius: 20px;
+    padding: 60px 40px;
+    max-width: 800px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    text-align: center;
+}
+h1 {
+    color: var(--primary);
+    font-size: 2.5em;
+    margin-bottom: 15px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.subtitle {
+    color: var(--muted);
+    font-size: 1.1em;
+    margin-bottom: 50px;
+}
+.choice-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 40px;
+}
+.choice-card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 15px;
+    padding: 40px 30px;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: 3px solid transparent;
+    text-decoration: none;
+    display: block;
+}
+.choice-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    background: rgba(108, 99, 255, 0.1);
+}
+.choice-card.student {
+    border-color: var(--primary);
+}
+.choice-card.student:hover {
+    border-color: var(--primary);
+    background: rgba(108, 99, 255, 0.15);
+}
+.choice-card.tutor {
+    border-color: var(--secondary);
+}
+.choice-card.tutor:hover {
+    border-color: var(--secondary);
+    background: rgba(255, 101, 132, 0.15);
+}
+.choice-icon {
+    font-size: 4em;
+    margin-bottom: 20px;
+}
+.choice-card.student .choice-icon {
+    color: var(--primary);
+}
+.choice-card.tutor .choice-icon {
+    color: var(--secondary);
+}
+.choice-title {
+    font-size: 1.8em;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.choice-description {
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+.choice-btn {
+    display: inline-block;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-weight: 600;
+    color: white;
+    transition: all 0.3s ease;
+}
+.choice-card.student .choice-btn {
+    background: var(--primary);
+}
+.choice-card.tutor .choice-btn {
+    background: var(--secondary);
+}
+.login-link {
+    margin-top: 30px;
+    color: var(--muted);
+    font-size: 1em;
+}
+.login-link a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+.login-link a:hover {
+    text-decoration: underline;
+}
+@media (max-width: 768px) {
+    .choice-container {
+        grid-template-columns: 1fr;
+    }
+}

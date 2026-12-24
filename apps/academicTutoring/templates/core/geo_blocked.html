@@ -1,0 +1,24 @@
+{% extends "landing_base.html" %}
+
+{% block title %}Servicio no disponible — ApruebaYA{% endblock %}
+
+{# Blocked visitors must not see login/register entry points #}
+{% block nav_auth_controls %}{% endblock %}
+
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center px-3">
+  <div class="text-center" style="max-width:480px;">
+    <h1 class="fw-bold mb-3" style="font-family:var(--font-display);font-size:1.5rem;">
+      Servicio no disponible
+    </h1>
+    <p class="mb-0 text-muted-ay">
+      Este servicio no está disponible en tu ubicación actual.
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{# Must run after theme.js so nothing re-sets the theme afterwards #}
+<script>document.documentElement.setAttribute('data-bs-theme', 'light');</script>
+{% endblock %}

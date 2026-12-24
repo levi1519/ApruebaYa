@@ -1,0 +1,229 @@
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb mb-0" style="font-size:0.85rem;">
+    <li class="breadcrumb-item">
+      <a href="{% url 'tutor_selection' %}" style="color:var(--ay-primary);text-decoration:none;">Buscar Tutor</a>
+    </li>
+    <li class="breadcrumb-item active" style="color:var(--ay-text-muted);">
+      {{ tutor.get_full_name }}
+    </li>
+  </ol>
+</nav>
+
+<!-- Layout principal: single centered column, profile card stacked above content -->
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+
+    <!-- ── Profile card ── -->
+    <div class="mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.75rem;">
+
+      <!-- Avatar -->
+      <div class="text-center mb-4">
+        {% if tutor_profile.avatar %}
+          <img src="{{ tutor_profile.avatar.url }}"
+               alt="Foto de {{ tutor.get_full_name }}"
+               style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--ay-primary);"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div style="width:96px;height:96px;border-radius:50%;background:var(--ay-primary-20);display:none;align-items:center;justify-content:center;color:var(--ay-primary);font-weight:700;font-size:2rem;margin:0 auto;">
+            {{ tutor.get_full_name|slice:":1"|upper }}
+          </div>
+        {% else %}
+          <div style="width:96px;height:96px;border-radius:50%;background:var(--ay-primary-20);display:flex;align-items:center;justify-content:center;color:var(--ay-primary);font-weight:700;font-size:2rem;margin:0 auto;">
+            {{ tutor.get_full_name|slice:":1"|upper }}
+          </div>
+        {% endif %}
+
+        <!-- Nombre y headline -->
+        <h2 class="fw-bold mt-3 mb-1" style="font-family:var(--font-display);font-size:1.25rem;color:var(--ay-text);">
+          {{ tutor.get_full_name }}
+        </h2>
+        {% if tutor_profile.headline %}
+          <p style="color:var(--ay-text-muted);font-size:0.875rem;margin:0;">
+            {{ tutor_profile.headline }}
+          </p>
+        {% endif %}
+      </div>
+
+      <!-- Separador -->
+      <div style="border-top:1px solid var(--ay-border);margin-bottom:1.25rem;"></div>
+
+      <!-- Estadísticas -->
+      <div class="d-flex gap-3 mb-4 justify-content-center">
+        <div class="text-center">
+          <p class="fw-bold mb-0" style="font-size:1.5rem;color:var(--ay-primary);font-family:var(--font-display);">
+            {{ completed_sessions_count }}
+          </p>
+          <p style="font-size:0.75rem;color:var(--ay-text-muted);margin:0;">
+            {{ completed_sessions_count|pluralize:"Sesión,Sesiones" }} completada{{ completed_sessions_count|pluralize }}
+          </p>
+        </div>
+        {% if average_rating %}
+        <div style="width:1px;background:var(--ay-border);"></div>
+        <div class="text-center">
+          <p class="fw-bold mb-0" style="font-size:1.5rem;color:var(--ay-secondary);font-family:var(--font-display);">
+            {{ average_rating }}
+          </p>
+          <p style="font-size:0.75rem;color:var(--ay-text-muted);margin:0;">
+            ★ de 5 ({{ ratings_count }} reseña{{ ratings_count|pluralize }})
+          </p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Materias -->
+      {% if subjects %}
+      <div class="mb-4">
+        <p class="fw-semibold mb-2" style="font-size:0.8rem;color:var(--ay-text-muted);text-transform:uppercase;letter-spacing:0.05em;">
+          Materias
+        </p>
+        <div class="d-flex flex-wrap gap-1">
+          {% for subject in subjects %}
+            <span class="badge rounded-pill px-2 py-1"
+                  style="background:var(--ay-primary-20);color:var(--ay-primary);border:1px solid var(--ay-primary);font-size:0.75rem;font-weight:500;">
+              {{ subject.name }}
+            </span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Habilidades técnicas -->
+      {% if technical_skills_list %}
+      <div class="mb-4">
+        <p class="fw-semibold mb-2" style="font-size:0.8rem;color:var(--ay-text-muted);text-transform:uppercase;letter-spacing:0.05em;">
+          Habilidades técnicas
+        </p>
+        <div class="d-flex flex-wrap gap-1">
+          {% for skill in technical_skills_list %}
+            <span class="badge rounded-pill px-2 py-1"
+                  style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);font-size:0.75rem;font-weight:500;">
+              {{ skill }}
+            </span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Idiomas -->
+      {% if tutor_profile.languages %}
+      <div class="mb-3">
+        <p class="fw-semibold mb-1" style="font-size:0.8rem;color:var(--ay-text-muted);text-transform:uppercase;letter-spacing:0.05em;">
+          Idiomas
+        </p>
+        <p style="font-size:0.875rem;color:var(--ay-text);margin:0;">
+          {{ tutor_profile.languages }}
+        </p>
+      </div>
+      {% endif %}
+
+      <!-- Disponibilidad -->
+      {% if tutor_profile.availability_note %}
+      <div class="mb-4">
+        <p class="fw-semibold mb-1" style="font-size:0.8rem;color:var(--ay-text-muted);text-transform:uppercase;letter-spacing:0.05em;">
+          Disponibilidad
+        </p>
+        <p style="font-size:0.875rem;color:var(--ay-text);margin:0;">
+          🗓 {{ tutor_profile.availability_note }}
+        </p>
+      </div>
+      {% endif %}
+
+      <!-- Tarifa -->
+      {% if tutor_profile.hourly_rate %}
+      <div class="mb-4 p-3" style="background:var(--ay-surface-2);border-radius:var(--radius-sm);">
+        <p style="font-size:0.8rem;color:var(--ay-text-muted);margin:0 0 0.25rem;">Tarifa por hora</p>
+        <p class="fw-bold mb-0" style="font-size:1.25rem;color:var(--ay-secondary);font-family:var(--font-display);">
+          ${{ tutor_profile.hourly_rate }}
+        </p>
+      </div>
+      {% endif %}
+
+      <!-- CTA -->
+      <a href="{% url 'request_session' tutor.id %}"
+         class="btn w-100 fw-semibold"
+         style="background:var(--ay-primary);color:#fff;border:none;border-radius:var(--radius-sm);padding:0.75rem;font-size:0.95rem;">
+        Solicitar Sesión
+      </a>
+
+    </div>
+
+    <!-- ── Profile content sections ── -->
+
+    {% if not tutor_profile.bio and not tutor_profile.experience and not tutor_profile.education and not tutor_profile.teaching_style %}
+      <!-- Perfil vacío -->
+      <div class="text-center py-5" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">📋</div>
+        <p style="color:var(--ay-text-muted);font-size:0.95rem;margin:0;">
+          Este tutor aún no ha completado su perfil.
+        </p>
+      </div>
+    {% else %}
+
+      <!-- Sección: Sobre mí -->
+      {% if tutor_profile.bio %}
+      <div class="mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.75rem;">
+        <h3 class="fw-bold mb-3" style="font-family:var(--font-display);font-size:1.1rem;color:var(--ay-text);">
+          Sobre mí
+        </h3>
+        <p style="color:var(--ay-text-muted);font-size:0.925rem;line-height:1.7;margin:0;white-space:pre-line;">{{ tutor_profile.bio }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Sección: Experiencia -->
+      {% if tutor_profile.experience %}
+      <div class="mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.75rem;">
+        <h3 class="fw-bold mb-3" style="font-family:var(--font-display);font-size:1.1rem;color:var(--ay-text);">
+          Experiencia
+        </h3>
+        <p style="color:var(--ay-text-muted);font-size:0.925rem;line-height:1.7;margin:0;white-space:pre-line;">{{ tutor_profile.experience }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Sección: Formación -->
+      {% if tutor_profile.education %}
+      <div class="mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.75rem;">
+        <h3 class="fw-bold mb-3" style="font-family:var(--font-display);font-size:1.1rem;color:var(--ay-text);">
+          Formación académica
+        </h3>
+        <p style="color:var(--ay-text-muted);font-size:0.925rem;line-height:1.7;margin:0;white-space:pre-line;">{{ tutor_profile.education }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Sección: Metodología -->
+      {% if tutor_profile.teaching_style %}
+      <div class="mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.75rem;">
+        <h3 class="fw-bold mb-3" style="font-family:var(--font-display);font-size:1.1rem;color:var(--ay-text);">
+          Mi metodología
+        </h3>
+        <p style="color:var(--ay-text-muted);font-size:0.925rem;line-height:1.7;margin:0;white-space:pre-line;">{{ tutor_profile.teaching_style }}</p>
+      </div>
+      {% endif %}
+
+    {% endif %}
+
+    <!-- Sección: Reseñas -->
+    {% if reviews %}
+    <div class="mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1.75rem;">
+      <h3 class="fw-bold mb-3" style="font-family:var(--font-display);font-size:1.1rem;color:var(--ay-text);">
+        Reseñas de estudiantes
+      </h3>
+      {% for review in reviews %}
+      <div class="mb-3 {% if not forloop.last %}pb-3{% endif %}" style="{% if not forloop.last %}border-bottom:1px solid var(--ay-border);{% endif %}">
+        <div class="d-flex justify-content-between align-items-start mb-1">
+          <p class="fw-semibold mb-0" style="font-size:0.9rem;color:var(--ay-text);">
+            {{ review.client.name }}
+          </p>
+          <span style="font-size:0.85rem;color:var(--ay-secondary);white-space:nowrap;">
+            {% for i in "12345" %}{% if forloop.counter <= review.student_rating %}★{% else %}☆{% endif %}{% endfor %}
+          </span>
+        </div>
+        <p style="color:var(--ay-text-muted);font-size:0.875rem;line-height:1.6;margin:0;white-space:pre-line;">
+          {{ review.student_rating_comment }}
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+  </div>
+</div>

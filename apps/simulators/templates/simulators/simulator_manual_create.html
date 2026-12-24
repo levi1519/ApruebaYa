@@ -1,0 +1,249 @@
+{% extends "dashboard_tutor.html" %}
+{% load static %}
+{% load simulator_extras %}
+
+{% block page_title %}Crear Simulacro Manual{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'simulators/css/manual_create.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-1" style="font-family:var(--font-display);">✏️ Crear Simulacro Manual</h4>
+      <p class="mb-0" style="font-size:0.85rem;color:var(--ay-text-muted);">
+        Sesión: {{ session.subject_ref.name|default:"Sin materia" }} — {{ session.client.name }}
+      </p>
+    </div>
+    <div class="text-end">
+      <div class="progress-bar" style="width:200px;">
+        <div class="progress-fill" id="progress-fill" style="width:{% widthratio question_count 30 100 %}%;"></div>
+      </div>
+      <small style="color:var(--ay-text-muted);">
+        Preguntas guardadas: <strong id="question-counter">{{ question_count }}</strong>/30
+      </small>
+      {% if question_count < 30 %}
+      <p class="warning-text mb-0">⚠️ Faltan {{ 30|subtract:question_count }} preguntas para poder publicar.</p>
+      {% elif question_count > 30 %}
+      <p class="warning-text mb-0">⚠️ Sobran {{ question_count|subtract:30 }} preguntas. Debes tener exactamente 30.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ── Formulario de nueva pregunta ── #}
+  {% if question_count < 30 or editing_question %}
+  <div class="manual-q-form">
+    <h6 class="fw-bold mb-3">Agregar pregunta</h6>
+    <form id="question-form" method="post" action="{% if simulator %}{% url 'simulators:manual_question_save' simulator.pk %}{% else %}{% url 'simulators:manual_question_save_first' session.pk %}{% endif %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="question_pk" id="edit-question-pk"
+             value="{% if editing_question %}{{ editing_question.pk }}{% endif %}">
+
+      <div class="manual-q-grid">
+        <div class="full-width">
+          <label>Enunciado *</label>
+          <textarea name="statement" id="q-statement" rows="3" required>{% if editing_question %}{{ editing_question.statement }}{% endif %}</textarea>
+        </div>
+        <div>
+          <label>Opción A *</label>
+          <div class="d-flex gap-2 align-items-start">
+            <input type="text" name="option_a" id="q-option-a" required style="flex:1;"
+                   value="{% if editing_question %}{{ editing_question.option_a }}{% endif %}">
+            <label class="btn-sm" style="font-size:0.78rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);padding:4px 10px;border-radius:4px;cursor:pointer;display:inline-block;flex-shrink:0;">
+              📎 Cargar imagen
+              <input type="file" name="option_a_image" accept="image/*"
+                     onchange="previewManualImage('option_a_image', this)"
+                     style="position:absolute;opacity:0;width:1px;height:1px;">
+            </label>
+            <button type="button" id="manual-remove-option-a" onclick="markManualImageForDeletion('option_a_image', this)" class="btn-sm" style="font-size:0.68rem;background:transparent;border:1px solid var(--ay-danger);color:var(--ay-danger);padding:2px 6px;border-radius:4px;cursor:pointer;flex-shrink:0;display:{% if editing_question.option_a_image %}inline-block{% else %}none{% endif %};">🗑️</button>
+          </div>
+          <img id="manual-preview-option-a"
+               style="max-width:140px;max-height:100px;border-radius:4px;display:{% if editing_question.option_a_image %}block{% else %}none{% endif %};margin-top:4px;"
+               src="{% if editing_question.option_a_image %}{{ editing_question.option_a_image.url }}{% endif %}">
+        </div>
+        <div>
+          <label>Opción B *</label>
+          <div class="d-flex gap-2 align-items-start">
+            <input type="text" name="option_b" id="q-option-b" required style="flex:1;"
+                   value="{% if editing_question %}{{ editing_question.option_b }}{% endif %}">
+            <label class="btn-sm" style="font-size:0.78rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);padding:4px 10px;border-radius:4px;cursor:pointer;display:inline-block;flex-shrink:0;">
+              📎 Cargar imagen
+              <input type="file" name="option_b_image" accept="image/*"
+                     onchange="previewManualImage('option_b_image', this)"
+                     style="position:absolute;opacity:0;width:1px;height:1px;">
+            </label>
+            <button type="button" id="manual-remove-option-b" onclick="markManualImageForDeletion('option_b_image', this)" class="btn-sm" style="font-size:0.68rem;background:transparent;border:1px solid var(--ay-danger);color:var(--ay-danger);padding:2px 6px;border-radius:4px;cursor:pointer;flex-shrink:0;display:{% if editing_question.option_b_image %}inline-block{% else %}none{% endif %};">🗑️</button>
+          </div>
+          <img id="manual-preview-option-b"
+               style="max-width:140px;max-height:100px;border-radius:4px;display:{% if editing_question.option_b_image %}block{% else %}none{% endif %};margin-top:4px;"
+               src="{% if editing_question.option_b_image %}{{ editing_question.option_b_image.url }}{% endif %}">
+        </div>
+        <div>
+          <label>Opción C *</label>
+          <div class="d-flex gap-2 align-items-start">
+            <input type="text" name="option_c" id="q-option-c" required style="flex:1;"
+                   value="{% if editing_question %}{{ editing_question.option_c }}{% endif %}">
+            <label class="btn-sm" style="font-size:0.78rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);padding:4px 10px;border-radius:4px;cursor:pointer;display:inline-block;flex-shrink:0;">
+              📎 Cargar imagen
+              <input type="file" name="option_c_image" accept="image/*"
+                     onchange="previewManualImage('option_c_image', this)"
+                     style="position:absolute;opacity:0;width:1px;height:1px;">
+            </label>
+            <button type="button" id="manual-remove-option-c" onclick="markManualImageForDeletion('option_c_image', this)" class="btn-sm" style="font-size:0.68rem;background:transparent;border:1px solid var(--ay-danger);color:var(--ay-danger);padding:2px 6px;border-radius:4px;cursor:pointer;flex-shrink:0;display:{% if editing_question.option_c_image %}inline-block{% else %}none{% endif %};">🗑️</button>
+          </div>
+          <img id="manual-preview-option-c"
+               style="max-width:140px;max-height:100px;border-radius:4px;display:{% if editing_question.option_c_image %}block{% else %}none{% endif %};margin-top:4px;"
+               src="{% if editing_question.option_c_image %}{{ editing_question.option_c_image.url }}{% endif %}">
+        </div>
+        <div>
+          <label>Opción D *</label>
+          <div class="d-flex gap-2 align-items-start">
+            <input type="text" name="option_d" id="q-option-d" required style="flex:1;"
+                   value="{% if editing_question %}{{ editing_question.option_d }}{% endif %}">
+            <label class="btn-sm" style="font-size:0.78rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);padding:4px 10px;border-radius:4px;cursor:pointer;display:inline-block;flex-shrink:0;">
+              📎 Cargar imagen
+              <input type="file" name="option_d_image" accept="image/*"
+                     onchange="previewManualImage('option_d_image', this)"
+                     style="position:absolute;opacity:0;width:1px;height:1px;">
+            </label>
+            <button type="button" id="manual-remove-option-d" onclick="markManualImageForDeletion('option_d_image', this)" class="btn-sm" style="font-size:0.68rem;background:transparent;border:1px solid var(--ay-danger);color:var(--ay-danger);padding:2px 6px;border-radius:4px;cursor:pointer;flex-shrink:0;display:{% if editing_question.option_d_image %}inline-block{% else %}none{% endif %};">🗑️</button>
+          </div>
+          <img id="manual-preview-option-d"
+               style="max-width:140px;max-height:100px;border-radius:4px;display:{% if editing_question.option_d_image %}block{% else %}none{% endif %};margin-top:4px;"
+               src="{% if editing_question.option_d_image %}{{ editing_question.option_d_image.url }}{% endif %}">
+          </div>
+          {% if editing_question.option_d_image %}
+          <small style="color:var(--ay-success);display:block;margin-top:2px;">✓ Ya tiene imagen — subir otra la reemplaza</small>
+          {% endif %}
+        </div>
+        <div>
+          <label>Correcta *</label>
+          <select name="correct_option" id="q-correct" required>
+            <option value="">Seleccionar</option>
+            <option value="A" {% if editing_question.correct_option == 'A' %}selected{% endif %}>A</option>
+            <option value="B" {% if editing_question.correct_option == 'B' %}selected{% endif %}>B</option>
+            <option value="C" {% if editing_question.correct_option == 'C' %}selected{% endif %}>C</option>
+            <option value="D" {% if editing_question.correct_option == 'D' %}selected{% endif %}>D</option>
+          </select>
+        </div>
+        <div>
+          <label>Dificultad *</label>
+          <select name="difficulty" id="q-difficulty" required>
+            <option value="medium" {% if editing_question.difficulty == 'medium' %}selected{% endif %}>Media</option>
+            <option value="low" {% if editing_question.difficulty == 'low' %}selected{% endif %}>Baja</option>
+            <option value="high" {% if editing_question.difficulty == 'high' %}selected{% endif %}>Alta</option>
+          </select>
+        </div>
+        <div class="full-width">
+          <label>Explicación *</label>
+          <textarea name="explanation" id="q-explanation" rows="2" required>{% if editing_question %}{{ editing_question.explanation|default_if_none:'' }}{% endif %}</textarea>
+        </div>
+        <div class="full-width">
+          <label>Tema (topic_tag) *</label>
+          <input type="text" name="topic_tag" id="q-topic-tag" placeholder="Ej: ClassName.method() — concepto" required
+                 value="{% if editing_question %}{{ editing_question.topic_tag }}{% endif %}">
+        </div>
+        <div class="full-width">
+          <label style="display:block;margin-bottom:4px;">
+            Imagen de apoyo (opcional)
+          </label>
+          <div class="d-flex gap-2 align-items-start">
+            <label class="btn-sm" style="font-size:0.78rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);padding:4px 10px;border-radius:4px;cursor:pointer;display:inline-block;">
+              📎 Cargar imagen
+              <input type="file" name="image" id="q-image" accept="image/*"
+                     onchange="previewManualImage('image', this)"
+                     style="position:absolute;opacity:0;width:1px;height:1px;">
+            </label>
+            <button type="button" id="manual-remove-image" onclick="markManualImageForDeletion('image', this)" class="btn-sm" style="font-size:0.68rem;background:transparent;border:1px solid var(--ay-danger);color:var(--ay-danger);padding:2px 6px;border-radius:4px;cursor:pointer;display:{% if editing_question.image %}inline-block{% else %}none{% endif %};">🗑️ Quitar</button>
+          </div>
+          <img id="manual-preview-image"
+               style="max-width:200px;max-height:140px;border-radius:4px;display:{% if editing_question.image %}block{% else %}none{% endif %};margin-top:4px;"
+               src="{% if editing_question.image %}{{ editing_question.image.url }}{% endif %}">
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn-gold" id="save-btn">
+          {% if editing_question %}💾 Actualizar pregunta{% else %}💾 Guardar pregunta{% endif %}
+        </button>
+        <button type="button" class="btn-sm" id="cancel-edit-btn" onclick="cancelEdit()"
+                style="{% if not editing_question %}display:none;{% endif %}background:var(--ay-surface);border:1px solid var(--ay-border);color:var(--ay-text);">
+          Cancelar edición
+        </button>
+      </div>
+    </form>
+  </div>
+  {% else %}
+  <div class="manual-q-form" style="text-align:center;">
+    <p class="mb-0" style="color:#43D9AD;font-weight:600;">
+      ✅ Ya tienes las 30 preguntas requeridas. Puedes editar o eliminar preguntas existentes abajo.
+    </p>
+  </div>
+  {% endif %}
+
+  {# ── Lista de preguntas guardadas ── #}
+  <h6 class="fw-bold mb-3">Preguntas guardadas ({{ question_count }})</h6>
+  <div id="questions-list">
+    {% for q in questions %}
+    <div class="question-card" id="question-card-{{ q.pk }}">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <span class="badge me-1" style="font-size:0.7rem;background:var(--ay-secondary-20);color:var(--ay-secondary);">P{{ q.order }}</span>
+          <span class="badge me-1" style="font-size:0.7rem;background:var(--ay-primary-20);color:var(--ay-primary);">{{ q.get_difficulty_display }}</span>
+          <span style="font-size:0.8rem;color:var(--ay-text-muted);">{{ q.topic_tag }}</span>
+        </div>
+        <div class="q-actions">
+          <button type="button" class="btn-sm btn-gold" onclick="editQuestion({{ q.pk }})">✏️ Editar</button>
+          <button type="button" class="btn-sm btn-red" onclick="deleteQuestion({{ q.pk }})">🗑️ Eliminar</button>
+        </div>
+      </div>
+      <p class="mt-2 mb-1" style="font-size:0.9rem;color:var(--ay-text);">{{ q.statement|truncatechars:120 }}</p>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        {% if q.image %}<img src="{{ q.image.url }}" style="width:32px;height:32px;border-radius:4px;" title="Imagen enunciado">{% endif %}
+        {% if q.option_a_image %}<img src="{{ q.option_a_image.url }}" style="width:32px;height:32px;border-radius:4px;" title="Imagen A">{% endif %}
+        {% if q.option_b_image %}<img src="{{ q.option_b_image.url }}" style="width:32px;height:32px;border-radius:4px;" title="Imagen B">{% endif %}
+        {% if q.option_c_image %}<img src="{{ q.option_c_image.url }}" style="width:32px;height:32px;border-radius:4px;" title="Imagen C">{% endif %}
+        {% if q.option_d_image %}<img src="{{ q.option_d_image.url }}" style="width:32px;height:32px;border-radius:4px;" title="Imagen D">{% endif %}
+      </div>
+      <small style="color:var(--ay-text-muted);">Correcta: {{ q.correct_option }}</small>
+    </div>
+    {% empty %}
+    <p style="color:var(--ay-text-muted);" id="no-questions-msg">Aún no has guardado preguntas. Empieza arriba ↑</p>
+    {% endfor %}
+  </div>
+
+  {# ── Publicar ── #}
+  {% if question_count == 30 %}
+  <div class="mt-4 p-3 rounded-3" id="publish-container" style="background:var(--ay-surface-2);border:1px solid var(--ay-border);">
+    <form method="post" action="{% url 'simulators:publish' simulator.pk %}" onsubmit="return confirmPublish()">
+      {% csrf_token %}
+      <button type="submit" class="btn-green">🚀 Publicar simulacro ({{ question_count }} preguntas)</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {# ── Descartar borrador — solo cuando existe un borrador guardado ── #}
+  {% if simulator %}
+  <div class="mt-3">
+    <form method="post" action="{% url 'simulators:manual_discard' simulator.pk %}"
+          onsubmit="return confirm('¿Descartar este borrador? Se perderán todas las preguntas guardadas.')">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm fw-semibold"
+              style="background:transparent;color:var(--ay-danger);border:1px solid var(--ay-danger);border-radius:var(--radius-sm);padding:0.5rem 1rem;">
+        🗑️ Descartar borrador
+      </button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  window.MANUAL_CREATE_CONFIG = {
+    questionCount: {{ question_count }},
+    deleteUrlTemplate: '{% if simulator %}{% url "simulators:manual_question_delete" simulator.pk 0 %}{% endif %}'
+  };
+</script>
+<script src="{% static 'simulators/js/manual_create.js' %}"></script>
+{% endblock %}

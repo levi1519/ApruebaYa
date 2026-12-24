@@ -1,0 +1,352 @@
+{% extends "dashboard_student.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'academicTutoring/css/request_session.css' %}">
+<script src="{% static 'academicTutoring/js/request_session_files.js' %}"></script>
+
+{% endblock %}
+
+{% block page_title %}Solicitar Clase{% endblock %}
+
+{% block content %}
+
+<div>
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+
+        <!-- Encabezado -->
+        <div class="mb-5">
+          <h1 class="fw-bold mb-2" style="font-family:var(--font-display);font-size:2rem;color:var(--ay-text);">
+            Solicitar Clase
+          </h1>
+          <p class="mb-4" style="color:var(--ay-text-muted);font-size:1.1rem;">
+            con <strong style="color:var(--ay-accent);">{{ tutor.name }}</strong>
+          </p>
+
+          <!-- Card con info del tutor -->
+          {% if tutor_profile %}
+          <div class="card mb-4" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+            <div class="card-body p-4">
+              <div class="d-flex gap-3 align-items-start">
+                {% if tutor_profile.avatar %}
+                <img src="{{ tutor_profile.avatar.url }}"
+                     style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--ay-primary);flex-shrink:0;"
+                     alt="Avatar de {{ tutor.name }}">
+                {% else %}
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                     style="width:56px;height:56px;background:var(--ay-primary-20);font-family:var(--font-display);font-weight:800;color:var(--ay-primary);font-size:1.4rem;">
+                  {{ tutor.name|slice:":1"|upper }}
+                </div>
+                {% endif %}
+                <div class="flex-grow-1">
+                  <h4 class="fw-bold mb-1" style="color:var(--ay-text);">{{ tutor.name }}</h4>
+                  {% if tutor_profile.city %}
+                  <p class="mb-2" style="color:var(--ay-text-muted);font-size:0.9rem;">
+                    📍 {{ tutor_profile.city }}, {{ tutor_profile.country }}
+                  </p>
+                  {% endif %}
+                  {% if tutor_profile.subjects_taught.all %}
+                  <p class="mb-3" style="color:var(--ay-text-muted);font-size:0.9rem;">
+                    📚
+                    {% for subject in tutor_profile.subjects_taught.all %}
+                      {{ subject.name }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                  </p>
+                  {% endif %}
+                  {% if tutor_profile.linkedin_url %}
+                  <a href="{{ tutor_profile.linkedin_url }}" target="_blank" style="color:var(--ay-accent);font-size:0.9rem;text-decoration:none;">
+                    🔗 LinkedIn
+                  </a>
+                  {% endif %}
+                </div>
+              </div>
+              {% if tutor_profile.hourly_rate %}
+              <div class="mt-3 pt-3" style="border-top:1px solid var(--ay-border);">
+                <span style="color:var(--ay-text-muted);font-size:0.9rem;">Tarifa:</span>
+                <span class="ms-2 fw-bold" style="color:var(--ay-accent);font-size:1.1rem;">
+                  ${{ tutor_profile.hourly_rate }}/hora
+                </span>
+              </div>
+              {% else %}
+              <div class="mt-3 pt-3" style="border-top:1px solid var(--ay-border);">
+                <span style="color:var(--ay-text-muted);font-size:0.9rem;">Tarifa no establecida</span>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Mensajes -->
+          {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-dismissible fade show d-flex align-items-center gap-3 mb-4"
+                 role="alert"
+                 style="background:hsla(48,96%,53%,0.1);border:1px solid var(--ay-secondary);border-radius:var(--radius);">
+              <span style="font-size:1.5rem;">ℹ️</span>
+              <div style="color:var(--ay-text);">{{ message }}</div>
+              <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+          {% endif %}
+
+        </div>
+
+        <!-- Formulario -->
+        <div class="card" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-4" style="font-family:var(--font-display);color:var(--ay-text);">
+              Detalles de la Solicitud
+            </h5>
+
+            <form method="post" enctype="multipart/form-data" onsubmit="return validateSessionForm(event)" id="session-request-form">
+              {% csrf_token %}
+
+              <!-- Materia -->
+              <div class="mb-4">
+                <label for="{{ form.subject_ref.id_for_label }}" class="form-label fw-semibold" style="color:var(--ay-text);">
+                  Materia
+                </label>
+                {{ form.subject_ref }}
+                {% if form.subject_ref.errors %}
+                <div style="color:var(--ay-danger);font-size:0.85rem;margin-top:0.5rem;">
+                  {{ form.subject_ref.errors }}
+                </div>
+                {% endif %}
+              </div>
+
+              <!-- Fecha disponible -->
+              <div class="mb-4">
+                <label for="available_date" class="form-label fw-semibold" style="color:var(--ay-text);">
+                  Fecha disponible
+                </label>
+                <input type="date" id="available_date" class="form-control"
+                       style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);cursor:not-allowed;"
+                       readonly>
+                {{ form.slot_date }}
+                {% if form.is_bound and form.availability_slot.value %}
+                <script>
+                  window._preselected_slot = "{{ form.availability_slot.value }}";
+                  window._preselected_date = "{{ form.slot_date.value }}";
+                </script>
+                {% endif %}
+                {% if form.slot_date.errors %}
+                <div style="color:var(--ay-danger);font-size:0.85rem;margin-top:0.5rem;">
+                  {{ form.slot_date.errors }}
+                </div>
+                {% endif %}
+                <small id="available_date_help" class="form-text" style="color:var(--ay-text-muted);margin-top:0.5rem;">
+                  Selecciona una fecha disponible para tu tutor.
+                </small>
+                <div id="available_dates_container" class="mt-3 d-flex flex-wrap gap-2"></div>
+
+                <!-- Leyenda de estados -->
+                <div class="availability-legend">
+                  <span><span class="date-status-dot dot-free"></span>&nbsp;Día con horario disponible</span>
+                  <span><span class="date-status-dot dot-full"></span>&nbsp;Día completo / sin cupo</span>
+                </div>
+              </div>
+
+              <!-- Horario disponible del tutor — select nativo -->
+              <div class="mb-4">
+                <label for="slot_select" class="form-label fw-semibold" style="color:var(--ay-text);">
+                  Horario disponible del tutor
+                </label>
+                <select id="slot_select" class="form-select" disabled>
+                  <option value="">Selecciona una fecha para ver los horarios</option>
+                </select>
+                {{ form.availability_slot }}
+                {% if form.availability_slot.errors %}
+                <div style="color:var(--ay-danger);font-size:0.85rem;margin-top:0.5rem;">
+                  {{ form.availability_slot.errors }}
+                </div>
+                {% endif %}
+                <small class="form-text" style="color:var(--ay-text-muted);margin-top:0.5rem;display:block;">
+                  Se rellena automáticamente según la fecha seleccionada. Si el tutor tiene más de un horario ese día, podrás elegir cuál prefieres.
+                </small>
+              </div>
+
+              <!-- Duración -->
+              <div class="mb-4">
+                <label for="{{ form.duration.id_for_label }}" class="form-label fw-semibold" style="color:var(--ay-text);">
+                  {{ form.duration.label }}
+                </label>
+                <input type="text"
+                       id="{{ form.duration.id_for_label }}"
+                       class="form-control"
+                       value="{{ form.duration.value|default:'Selecciona una fecha para calcular la duración' }}"
+                       readonly
+                       disabled
+                       style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text-muted);border-radius:var(--radius-sm);cursor:not-allowed;">
+                <small class="form-text" style="color:var(--ay-text-muted);margin-top:0.5rem;display:block;">
+                  {{ form.duration.help_text }}
+                </small>
+              </div>
+
+              <!-- Notas -->
+              <div class="mb-4">
+                <label for="{{ form.notes.id_for_label }}" class="form-label fw-semibold" style="color:var(--ay-text);">
+                  {{ form.notes.label }}
+                </label>
+                <textarea name="notes" id="{{ form.notes.id_for_label }}" rows="4" class="form-control"
+                          placeholder="Describe qué necesitas de la clase..."
+                          style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);"></textarea>
+                {% if form.notes.errors %}
+                <div style="color:var(--ay-danger);font-size:0.85rem;margin-top:0.5rem;">
+                  {{ form.notes.errors }}
+                </div>
+                {% endif %}
+              </div>
+
+              <!-- Material PDF (un solo archivo) -->
+              <div class="mb-4">
+                <label class="form-label fw-semibold" style="color:var(--ay-text);">
+                  Archivo de material
+                  {% if config.require_session_material_file %}
+                    <span style="color:var(--ay-danger);"> * Obligatorio</span>
+                  {% else %}
+                    <span style="color:var(--ay-text-muted);"> (Opcional)</span>
+                  {% endif %}
+                </label>
+
+                <div id="drop-zone"
+                     style="border:2px dashed var(--ay-border);border-radius:var(--radius);
+                            padding:32px 20px;text-align:center;cursor:pointer;
+                            background:var(--ay-surface-2);transition:border-color .2s,background .2s;"
+                     onclick="document.getElementById('material-input').click()"
+                     ondragover="event.preventDefault();this.style.borderColor='var(--ay-primary)'"
+                     ondragleave="this.style.borderColor='var(--ay-border)'"
+                     ondrop="handleDrop(event)">
+                  <div style="font-size:2rem;margin-bottom:8px;">📎</div>
+                  <p style="color:var(--ay-text);font-weight:600;margin:0 0 4px;">
+                    Haz clic o arrastra tu PDF o imagen aquí
+                  </p>
+                  <p style="color:var(--ay-text-muted);font-size:.85rem;margin:0;">
+                    Máximo 1 archivo · PDF o imagen (JPG, PNG) · Máximo {{ config.max_file_size_mb }}MB
+                  </p>
+                </div>
+
+                <input type="file" id="material-input" name="material_file"
+                       accept=".pdf,.jpg,.jpeg,.png"
+                       style="display:none;" onchange="handleFiles(this.files)">
+
+                <div id="file-list" style="margin-top:12px;display:none;">
+                  <p style="font-size:.82rem;font-weight:700;color:var(--ay-text-muted);
+                             text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">
+                    Archivos seleccionados
+                  </p>
+                  <div id="file-items"></div>
+                </div>
+
+                {% if material_form.material_file.errors %}
+                <div style="color:var(--ay-danger);font-size:.85rem;margin-top:.5rem;">
+                  {{ material_form.material_file.errors }}
+                </div>
+                {% endif %}
+              </div>
+
+              <!-- Errores de validación del formulario -->
+              {% if form.errors %}
+              <div class="alert" style="background:hsla(0,84%,60%,0.1);border:1px solid var(--ay-danger);border-radius:var(--radius-sm);padding:1rem;margin-bottom:1rem;">
+                <p style="font-weight:700;color:var(--ay-danger);margin-bottom:8px;">
+                  ⚠️ Por favor corrige los siguientes errores:
+                </p>
+                {% for field, errors in form.errors.items %}
+                  {% for error in errors %}
+                    <p style="color:var(--ay-danger);margin:0;font-size:0.875rem;">
+                      • {% if field != '__all__' %}{{ field }}: {% endif %}{{ error }}
+                    </p>
+                  {% endfor %}
+                {% endfor %}
+              </div>
+              {% endif %}
+
+              <!-- Botones -->
+              <div class="d-flex gap-3 pt-3">
+                <button type="button" class="btn fw-semibold flex-grow-1" data-bs-toggle="modal" data-bs-target="#paymentModal"
+                        style="background:var(--ay-accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:0.75rem 1.5rem;">
+                  Pagar y Agendar Clase
+                </button>
+                <a href="{% url 'client_dashboard' %}" class="btn fw-semibold"
+                   style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);border-radius:var(--radius-sm);padding:0.75rem 1.5rem;">
+                  ← Volver al panel
+                </a>
+              </div>
+
+              <!-- Modal de Pago -->
+              <div class="modal fade" id="paymentModal" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content" style="background:var(--ay-surface);border:1px solid var(--ay-border);">
+                    <div class="modal-header" style="border-color:var(--ay-border);">
+                      <h5 class="modal-title" style="color:var(--ay-text);">💳 Pago de la sesión</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                      <p class="mb-3" style="color:var(--ay-text-muted);">
+                        Precio de la clase: <strong style="color:var(--ay-accent);">${{ tutor_profile.hourly_rate|default:"20.00" }}</strong>
+                        (duración fija de 2 horas)
+                      </p>
+                      <div class="mb-3">
+                        <label class="form-label fw-semibold" style="color:var(--ay-text);">Número de tarjeta</label>
+                        <input type="text" name="card_number" id="card_number_input" class="form-control" maxlength="19"
+                               placeholder="0000 0000 0000 0000" required
+                               form="session-request-form"
+                               style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);">
+                      </div>
+                      <div class="row g-2 mb-3">
+                        <div class="col-7">
+                          <label class="form-label fw-semibold" style="color:var(--ay-text);">Fecha de caducidad</label>
+                          <input type="text" name="card_expiry" id="card_expiry_input" class="form-control" maxlength="5"
+                                 placeholder="MM/AA" required
+                                 form="session-request-form"
+                                 style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);">
+                        </div>
+                        <div class="col-5">
+                          <label class="form-label fw-semibold" style="color:var(--ay-text);">CVC</label>
+                          <input type="text" name="card_cvc" id="card_cvc_input" class="form-control" maxlength="3"
+                                 placeholder="123" required
+                                 form="session-request-form"
+                                 style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);">
+                        </div>
+                      </div>
+                      <small style="color:var(--ay-text-muted);font-size:0.78rem;">
+                        Entorno de prueba — no se procesa ningún cargo real.
+                      </small>
+                    </div>
+                    <div class="modal-footer" style="border-color:var(--ay-border);">
+                      <button type="button" class="btn btn-sm" data-bs-dismiss="modal"
+                              style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);">
+                        Cancelar
+                      </button>
+                      <button type="submit" form="session-request-form" class="btn btn-sm fw-semibold"
+                              style="background:var(--ay-accent);color:#fff;border:none;">
+                        Confirmar pago y agendar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </form>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+  window.REQUEST_SESSION_CONFIG = {
+    apiUrl: '{% url "tutor_available_slots_api" tutor.id %}',
+    slotDateId: '{{ form.slot_date.id_for_label }}',
+    slotFieldId: '{{ form.availability_slot.id_for_label }}',
+    durationFieldId: '{{ form.duration.id_for_label }}'
+  };
+</script>
+<script src="{% static 'academicTutoring/js/request_session.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,97 @@
+.manual-q-form {
+  background: var(--ay-surface-2);
+  border: 1px solid var(--ay-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.manual-q-form label {
+  font-size: 0.78rem;
+  color: var(--ay-text-muted);
+  display: block;
+  margin-bottom: 0.25rem;
+}
+.manual-q-form input,
+.manual-q-form textarea,
+.manual-q-form select {
+  background: var(--ay-surface);
+  border: 1px solid var(--ay-border);
+  color: var(--ay-text);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+  width: 100%;
+  font-size: 0.9rem;
+}
+.manual-q-form input:focus,
+.manual-q-form textarea:focus,
+.manual-q-form select:focus {
+  outline: none;
+  border-color: var(--ay-secondary);
+}
+.manual-q-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.manual-q-grid .full-width {
+  grid-column: 1 / -1;
+}
+.progress-bar {
+  height: 8px;
+  background: var(--ay-surface);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--ay-secondary);
+  transition: width 0.3s ease;
+}
+.question-card {
+  background: var(--ay-surface);
+  border: 1px solid var(--ay-border);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+}
+.question-card .q-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.btn-gold {
+  background: var(--ay-secondary);
+  color: hsl(222,47%,6%);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-green {
+  background: #2d6a4f;
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-red {
+  background: #c1121f;
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+}
+.warning-text {
+  color: var(--ay-secondary);
+  font-size: 0.85rem;
+}

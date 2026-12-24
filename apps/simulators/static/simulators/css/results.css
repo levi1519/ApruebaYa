@@ -1,0 +1,56 @@
+/* Score hero */
+.score-hero { text-align:center;padding:48px 20px 32px; }
+.score-ring { display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:180px;height:180px;border-radius:50%;margin:0 auto 24px;position:relative; }
+.score-inner { display:flex;flex-direction:column;align-items:center;justify-content:center;width:146px;height:146px;border-radius:50%;background:var(--ay-bg);z-index:1; }
+.score-number { font-size:2rem;font-weight:800;font-family:var(--font-display);line-height:1; }
+.stats-row { display:flex;justify-content:center;gap:32px;margin-top:20px;flex-wrap:wrap; }
+.stat-item { text-align:center; }
+.stat-value { font-size:1.8rem;font-weight:800;font-family:var(--font-display); }
+.stat-name { font-size:.78rem;color:var(--ay-text-muted);margin-top:2px; }
+
+/* Topic bars */
+.topic-bar-wrap { margin-bottom:14px; }
+.topic-bar-label { display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:5px;color:var(--ay-text); }
+.topic-bar-track { height:8px;background:var(--ay-border);border-radius:10px;overflow:hidden; }
+.topic-bar-fill { height:100%;border-radius:10px;transition:width 1s cubic-bezier(.4,0,.2,1); }
+
+/* Weak topics */
+.weak-alert { background:hsla(48,96%,53%,.08);border:1px solid hsla(48,96%,53%,.3);border-left:4px solid var(--ay-secondary);border-radius:10px;padding:18px 22px;margin-bottom:28px; }
+.weak-chip { display:inline-block;background:hsla(0,84%,60%,.15);border:1px solid hsla(0,84%,60%,.3);color:var(--ay-danger);padding:4px 12px;border-radius:20px;font-size:.8rem;margin:3px; }
+
+/* Result rows */
+.result-row { border-radius:14px;margin-bottom:20px;overflow:hidden;border:1px solid var(--ay-border); }
+.result-row.correct   { border-left:4px solid #43D9AD; }
+.result-row.incorrect { border-left:4px solid var(--ay-danger); }
+.result-header { display:flex;align-items:center;gap:12px;padding:14px 20px;background:rgba(0,0,0,.15);cursor:pointer;user-select:none; }
+.result-status-icon { width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;flex-shrink:0; }
+.correct   .result-status-icon { background:rgba(67,217,173,.2);color:#43D9AD; }
+.incorrect .result-status-icon { background:hsla(0,84%,60%,.2);color:var(--ay-danger); }
+.result-q-text { flex:1;font-size:.95rem;font-weight:600;color:var(--ay-text);line-height:1.5; }
+.result-chevron { color:var(--ay-text-muted);font-size:1rem;transition:transform .2s; }
+.result-body { padding:20px 24px;background:rgba(255,255,255,.01);display:none; }
+.result-body.open { display:block; }
+.result-row.open .result-chevron,
+.section-head.collapsible.open .result-chevron { transform:rotate(180deg); }
+
+/* Answer chips */
+.answer-chip { display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;font-size:.85rem;font-weight:600;margin:4px; }
+.answer-chip.selected-wrong { background:hsla(0,84%,60%,.15);border:1px solid hsla(0,84%,60%,.4);color:var(--ay-danger); }
+.answer-chip.correct-answer { background:rgba(67,217,173,.15);border:1px solid rgba(67,217,173,.4);color:#43D9AD; }
+.answer-chip.selected-right { background:rgba(67,217,173,.15);border:1px solid rgba(67,217,173,.4);color:#43D9AD; }
+
+/* Explanation */
+.explanation-box { background:var(--ay-primary-20);border:1px solid var(--ay-primary);border-radius:10px;padding:16px 18px;margin-top:16px; }
+.explanation-title { font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ay-primary);margin-bottom:8px; }
+
+/* Section card */
+.result-card { background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:14px;padding:24px;margin-bottom:24px; }
+.section-head { font-size:1rem;font-weight:700;color:var(--ay-text);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--ay-border);font-family:var(--font-display); }
+
+/* Collapsible sections */
+.section-head.collapsible { display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;user-select:none;margin-bottom:0;padding-bottom:0;border-bottom:none; }
+.section-head.collapsible.open { margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--ay-border); }
+.section-body { display:none; }
+.section-body.open { display:block;overflow-y:auto;padding-right:4px; }
+#sbody-topics.open { max-height:400px; }
+#sbody-questions.open { max-height:700px; }

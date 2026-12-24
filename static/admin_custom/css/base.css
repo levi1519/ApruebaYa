@@ -1,0 +1,859 @@
+/* ============================================================
+   ApruebaYA Admin — Custom Base Styles
+   Extends Django Admin with shared green palette.
+   Reuses project --ay-* tokens for full consistency.
+   ============================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap");
+
+/* ── Admin-specific palette tokens ── */
+:root {
+  --adminya-accent:       #21D375;
+  --adminya-accent-dark:  #0B634F;
+  --adminya-accent-10:    rgba(33, 211, 117, 0.10);
+  --adminya-accent-20:    rgba(33, 211, 117, 0.20);
+  --adminya-accent-30:    rgba(33, 211, 117, 0.30);
+
+  /* Reuse existing project neutral tokens for consistency */
+  --ay-bg:         hsl(222, 40%, 10%);
+  --ay-surface:    hsl(222, 38%, 13%);
+  --ay-surface-2:  hsl(222, 35%, 17%);
+  --ay-border:     hsl(217, 33%, 17%);
+  --ay-text:       hsl(210, 40%, 98%);
+  --ay-text-muted: hsl(215, 20%, 65%);
+  --ay-danger:     hsl(0, 84%, 60%);
+  --ay-success:    hsl(152, 69%, 42%);
+
+  /* Override Django-native CSS custom properties for full chrome consistency */
+  --breadcrumbs-bg:       var(--ay-surface);
+  --breadcrumbs-fg:       var(--ay-text-muted);
+  --breadcrumbs-link-fg: var(--adminya-accent);
+  --header-bg:            var(--adminya-accent-dark);
+  --header-link-color:    #fff;
+  --body-bg:              var(--ay-bg);
+  --body-fg:              var(--ay-text);
+  --darkened-bg:          var(--ay-surface);
+  --hairline-color:       var(--ay-border);
+  --border-color:         var(--ay-border);
+  --link-fg:              var(--adminya-accent);
+  --link-hover-color:     #fff;
+  --link-selected-fg:     var(--adminya-accent);
+  --body-quiet-color:     var(--ay-text-muted);
+
+  /* Core palette variables that Django uses directly */
+  --primary:              var(--adminya-accent-dark);
+  --secondary:            var(--adminya-accent-dark);
+  --accent:               var(--adminya-accent);
+  --primary-fg:           #fff;
+  --selected-row:         #0d3a28;
+}
+
+/* ── Dark-mode override (beats Django dark_mode.css specificity) ── */
+html[data-theme="dark"] {
+  --primary:              var(--adminya-accent-dark);
+  --secondary:            var(--adminya-accent-dark);
+  --accent:               var(--adminya-accent);
+  --primary-fg:           #fff;
+  --selected-row:         #0d3a28;
+  --link-selected-fg:     var(--adminya-accent);
+}
+
+/* ── OS dark-mode override (handles theme toggle "auto" state) ── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary:              var(--adminya-accent-dark);
+    --secondary:            var(--adminya-accent-dark);
+    --accent:               var(--adminya-accent);
+    --primary-fg:           #fff;
+    --selected-row:         #0d3a28;
+    --link-selected-fg:     var(--adminya-accent);
+  }
+}
+
+/* ── Light-mode override (Django toggle) ── */
+html[data-theme="light"] {
+  --ay-bg:         hsl(220, 25%, 92%);
+  --ay-surface:    hsl(220, 20%, 97%);
+  --ay-surface-2:  hsl(220, 18%, 88%);
+  --ay-border:     hsl(220, 15%, 88%);
+  --ay-text:       hsl(222, 47%, 10%);
+  --ay-text-muted: hsl(215, 15%, 45%);
+
+  /* Override Django-native variables in light theme */
+  --breadcrumbs-bg:       var(--ay-surface);
+  --breadcrumbs-fg:       var(--ay-text-muted);
+  --breadcrumbs-link-fg: var(--adminya-accent-dark);
+  --header-bg:            var(--adminya-accent-dark);
+  --header-link-color:    #fff;
+  --body-bg:              var(--ay-bg);
+  --body-fg:              var(--ay-text);
+  --darkened-bg:          var(--ay-surface);
+  --hairline-color:       var(--ay-border);
+  --border-color:         var(--ay-border);
+  --link-fg:              var(--adminya-accent-dark);
+  --link-hover-color:     #0a4a3a;
+  --link-selected-fg:     var(--adminya-accent-dark);
+  --body-quiet-color:     var(--ay-text-muted);
+
+  /* Core palette variables in light theme */
+  --primary:              var(--adminya-accent-dark);
+  --secondary:            var(--adminya-accent-dark);
+  --accent:               var(--adminya-accent);
+  --primary-fg:           #fff;
+  --selected-row:         #d4f5e0;
+}
+
+/* ── Base ── */
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--ay-bg);
+  color: var(--ay-text);
+}
+
+/* ── Header / Branding bar ── */
+#header {
+  background: var(--adminya-accent-dark);
+  color: #fff;
+  border-bottom: 1px solid var(--adminya-accent-30);
+}
+
+#branding {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+#site-name a,
+#site-name a:link,
+#site-name a:visited {
+  color: #fff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.3px;
+  text-decoration: none;
+}
+
+#site-name a:hover {
+  color: var(--adminya-accent);
+}
+
+/* User tools in header */
+#user-tools {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+#user-tools a {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+#user-tools a:hover {
+  color: var(--adminya-accent);
+}
+
+#user-tools button[type="submit"] {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  padding: 0;
+}
+
+#user-tools button[type="submit"]:hover {
+  color: var(--adminya-accent);
+}
+
+#logout-form {
+  display: inline;
+}
+
+/* ── Breadcrumbs ── */
+div.breadcrumbs {
+  background: var(--ay-surface);
+  color: var(--ay-text-muted);
+  border-bottom: 1px solid var(--ay-border);
+  padding: 10px 40px;
+}
+
+div.breadcrumbs a {
+  color: var(--adminya-accent);
+}
+
+div.breadcrumbs a:hover {
+  color: #fff;
+}
+
+/* ── Sidebar ── */
+#nav-sidebar {
+  background: var(--ay-surface);
+  border-right: 1px solid var(--ay-border);
+}
+
+#nav-sidebar .module th,
+#nav-sidebar .module caption {
+  background: var(--ay-surface-2);
+  color: var(--ay-text);
+}
+
+#nav-sidebar .module td {
+  background: var(--ay-surface);
+}
+
+#nav-sidebar .module a {
+  color: var(--ay-text-muted);
+}
+
+#nav-sidebar .module a:hover {
+  color: var(--adminya-accent);
+}
+
+#nav-sidebar .module .addlink {
+  color: var(--adminya-accent);
+  background-color: var(--ay-surface);
+}
+
+#nav-sidebar .module .addlink:hover {
+  color: #fff;
+  background-color: var(--ay-surface);
+}
+
+#nav-sidebar .current-app .section:link,
+#nav-sidebar .current-app .section:visited {
+  color: var(--adminya-accent);
+}
+
+#nav-sidebar .current-model {
+  background: var(--adminya-accent-10);
+}
+
+#nav-sidebar .current-model td,
+#nav-sidebar .current-model th {
+  background: var(--adminya-accent-10);
+}
+
+/* Make empty add-permission cells in sidebar fully invisible — blend with row */
+#nav-sidebar .module td:empty {
+  background: var(--ay-surface-2);
+  border: none;
+}
+
+html[data-theme="dark"] #nav-sidebar .module td:empty {
+  background: var(--ay-surface-2);
+}
+
+html[data-theme="dark"] #nav-sidebar .module .addlink {
+  color: var(--adminya-accent);
+  background-color: var(--ay-surface);
+}
+
+html[data-theme="dark"] #nav-sidebar .module .addlink:hover {
+  color: #fff;
+  background-color: var(--ay-surface);
+}
+
+html[data-theme="light"] #nav-sidebar .module td:empty {
+  background: var(--ay-surface-2);
+}
+
+html[data-theme="light"] #nav-sidebar .module .addlink {
+  color: var(--adminya-accent-dark);
+  background-color: var(--ay-surface);
+}
+
+html[data-theme="light"] #nav-sidebar .module .addlink:hover {
+  color: #0a4a3a;
+  background-color: var(--ay-surface);
+}
+
+/* ── Main content area ── */
+#content {
+  background: var(--ay-bg);
+}
+
+.content {
+  background: var(--ay-bg);
+}
+
+#main {
+  background: var(--ay-bg);
+}
+
+/* ── Main content MODULE HEADERS (dashboard index / app_list) ── */
+#content-main .module caption,
+#content-main .module h2,
+#content-main .inline-group h2 {
+  background: var(--adminya-accent-dark);
+  color: #fff;
+}
+
+#content-main .module caption a.section:link,
+#content-main .module caption a.section:visited {
+  color: #fff;
+}
+
+#content-main .module caption a.section:hover {
+  color: var(--adminya-accent);
+}
+
+/* ── Links scoped to admin content areas ── */
+#content-main a:link,
+#content-main a:visited,
+#content-related a:link,
+#content-related a:visited,
+#nav-sidebar a:link,
+#nav-sidebar a:visited,
+div.breadcrumbs a:link,
+div.breadcrumbs a:visited {
+  color: var(--adminya-accent);
+}
+
+#content-main a:hover,
+#content-related a:hover,
+#nav-sidebar a:hover,
+div.breadcrumbs a:hover {
+  color: #fff;
+}
+
+/* ── Action links (Aniadir / Modificar icons) ── */
+#content-main .addlink {
+  color: var(--adminya-accent);
+}
+
+#content-main .changelink {
+  color: var(--adminya-accent);
+}
+
+#content-main .viewlink {
+  color: var(--adminya-accent);
+}
+
+#content-main .addlink:hover {
+  color: #fff;
+}
+
+#content-main .changelink:hover {
+  color: #fff;
+}
+
+#content-main .viewlink:hover {
+  color: #fff;
+}
+
+/* ── Recent actions panel (sidebar on index) ── */
+#content-related {
+  background: var(--ay-surface);
+}
+
+#content-related .module {
+  background: none;
+}
+
+#content-related .module h2 {
+  color: var(--ay-text);
+  border-bottom-color: var(--ay-border);
+}
+
+#content-related h3 {
+  color: var(--ay-text-muted);
+}
+
+#content-related h4 {
+  color: var(--ay-text-muted);
+}
+
+#content-related p {
+  color: var(--ay-text-muted);
+}
+
+#content-related .actionlist {
+  padding: 0;
+  margin: 16px;
+}
+
+#content-related .actionlist li {
+  color: var(--ay-text);
+}
+
+#content-related .actionlist a:link,
+#content-related .actionlist a:visited,
+.dashboard-layout-sidebar .actionlist a:link,
+.dashboard-layout-sidebar .actionlist a:visited {
+  color: var(--adminya-accent);
+}
+
+#content-related .actionlist a:hover,
+.dashboard-layout-sidebar .actionlist a:hover {
+  color: #fff;
+}
+
+/* ── Changelist tables ── */
+#changelist thead th,
+#changelist thead th .text span,
+#changelist thead th .text a {
+  color: var(--adminya-accent);
+}
+
+#changelist thead th .text a:hover {
+  color: #fff;
+}
+
+#changelist thead th {
+  background: var(--ay-surface-2);
+}
+
+#changelist thead th.sorted {
+  background: var(--adminya-accent-10);
+}
+
+#changelist tbody td {
+  color: var(--ay-text);
+}
+
+#changelist tbody td a:link,
+#changelist tbody td a:visited {
+  color: var(--adminya-accent);
+}
+
+#changelist tbody td a:hover {
+  color: #fff;
+}
+
+/* Light theme: darker green for header text contrast on light bg */
+html[data-theme="light"] #changelist thead th,
+html[data-theme="light"] #changelist thead th .text span,
+html[data-theme="light"] #changelist thead th .text a {
+  color: var(--adminya-accent-dark);
+}
+
+html[data-theme="light"] #changelist thead th .text a:hover {
+  color: #0a4a3a;
+}
+
+/* ── Theme toggle: moon icon for auto state ── */
+html[data-theme="auto"] .theme-toggle svg.theme-icon-when-auto {
+  display: none;
+}
+
+html[data-theme="auto"] .theme-toggle svg.theme-icon-when-dark {
+  display: block;
+}
+
+/* ── Buttons ── */
+input[type="submit"],
+input[type="button"],
+button[type="submit"]:not(#logout-form button),
+.button,
+.submit-row input[type="submit"] {
+  background: var(--adminya-accent-dark);
+  color: #fff;
+  border: 1px solid var(--adminya-accent-30);
+  border-radius: 6px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+input[type="submit"]:hover,
+input[type="button"]:hover,
+button[type="submit"]:hover:not(#logout-form button),
+.button:hover,
+.submit-row input[type="submit"]:hover {
+  background: var(--adminya-accent);
+  color: var(--ay-bg);
+  transform: translateY(-1px);
+}
+
+input[type="submit"].default,
+.submit-row input[type="submit"].default {
+  background: var(--adminya-accent);
+  color: var(--ay-bg);
+  border-color: var(--adminya-accent);
+}
+
+input[type="submit"].default:hover,
+.submit-row input[type="submit"].default:hover {
+  background: #1bc06a;
+}
+
+/* ── Login page ── */
+.login #header {
+  display: none;
+}
+
+.login #container {
+  background: var(--ay-surface);
+  border: 1px solid var(--ay-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  max-width: 420px;
+  margin: 4rem auto;
+}
+
+.login #content {
+  background: transparent;
+  padding: 2rem;
+}
+
+.login .form-row label {
+  color: var(--ay-text);
+  font-weight: 500;
+}
+
+.login .form-row input {
+  background: var(--ay-surface-2);
+  border: 1px solid var(--ay-border);
+  color: var(--ay-text);
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+}
+
+.login .form-row input:focus {
+  border-color: var(--adminya-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--adminya-accent-20);
+}
+
+.login .submit-row {
+  text-align: center;
+  margin-top: 1.25rem;
+}
+
+.login .submit-row input[type="submit"] {
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+}
+
+.login #content h1 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  color: var(--adminya-accent);
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+/* ── Messages ── */
+.messagelist li {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.messagelist li.success {
+  background: var(--adminya-accent-10);
+  color: var(--adminya-accent);
+  border: 1px solid var(--adminya-accent-20);
+}
+
+.messagelist li.error {
+  background: rgba(239, 68, 68, 0.10);
+  color: var(--ay-danger);
+  border: 1px solid rgba(239, 68, 68, 0.20);
+}
+
+.messagelist li.warning {
+  background: rgba(245, 158, 11, 0.10);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.20);
+}
+
+/* ── Footer ── */
+#footer {
+  background: var(--ay-surface);
+  color: var(--ay-text-muted);
+  border-top: 1px solid var(--ay-border);
+}
+
+/* ── Light mode: scoped link & hover fixes for contrast ── */
+html[data-theme="light"] #content-main a:link,
+html[data-theme="light"] #content-main a:visited,
+html[data-theme="light"] #content-related a:link,
+html[data-theme="light"] #content-related a:visited,
+html[data-theme="light"] #nav-sidebar a:link,
+html[data-theme="light"] #nav-sidebar a:visited,
+html[data-theme="light"] div.breadcrumbs a:link,
+html[data-theme="light"] div.breadcrumbs a:visited {
+  color: var(--adminya-accent-dark);
+}
+
+html[data-theme="light"] #content-main a:hover,
+html[data-theme="light"] #content-related a:hover,
+html[data-theme="light"] #nav-sidebar a:hover,
+html[data-theme="light"] div.breadcrumbs a:hover {
+  color: #0a4a3a;
+  text-decoration: underline;
+}
+
+html[data-theme="light"] #content-main .addlink {
+  color: var(--adminya-accent-dark);
+}
+
+html[data-theme="light"] #content-main .changelink {
+  color: var(--adminya-accent-dark);
+}
+
+html[data-theme="light"] #content-main .viewlink {
+  color: var(--adminya-accent-dark);
+}
+
+html[data-theme="light"] #content-main .addlink:hover {
+  color: #0a4a3a;
+}
+
+html[data-theme="light"] #content-main .changelink:hover {
+  color: #0a4a3a;
+}
+
+html[data-theme="light"] #content-main .viewlink:hover {
+  color: #0a4a3a;
+}
+
+html[data-theme="light"] #content-related .actionlist a:link,
+html[data-theme="light"] #content-related .actionlist a:visited,
+html[data-theme="light"] .dashboard-layout-sidebar .actionlist a:link,
+html[data-theme="light"] .dashboard-layout-sidebar .actionlist a:visited {
+  color: var(--adminya-accent-dark);
+}
+
+html[data-theme="light"] #content-related .actionlist a:hover,
+html[data-theme="light"] .dashboard-layout-sidebar .actionlist a:hover {
+  color: #0a4a3a;
+}
+
+/* ── Responsive tweaks ── */
+@media (max-width: 1024px) {
+  #header {
+    padding: 0 1rem;
+  }
+}
+
+/* ── Dashboard Layout ── */
+/* Override Django's 600px dashboard width that forces single-column */
+.dashboard #content {
+  width: auto;
+  max-width: 100%;
+}
+
+.dashboard-layout {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+  padding: 1rem 0;
+}
+
+.dashboard-layout-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app-card-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-areas:
+    "academictutoring academictutoring academictutoring accounts accounts accounts"
+    "payments payments simulators simulators auth auth";
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.app-card-grid .app-academicTutoring { grid-area: academictutoring; }
+.app-card-grid .app-accounts { grid-area: accounts; }
+.app-card-grid .app-payments { grid-area: payments; }
+.app-card-grid .app-simulators { grid-area: simulators; }
+.app-card-grid .app-auth { grid-area: auth; }
+
+.app-card-grid .module {
+  background: var(--ay-surface);
+  border: 1px solid var(--ay-border);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  align-self: start;
+  height: auto;
+}
+
+.app-card-grid .module:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.app-card-grid .module table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.app-card-grid .module caption {
+  background: var(--adminya-accent-dark);
+  color: #fff;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.app-card-grid .module caption a.section:link,
+.app-card-grid .module caption a.section:visited {
+  color: #fff;
+}
+
+.app-card-grid .module caption a.section:hover {
+  color: var(--adminya-accent);
+}
+
+.app-card-grid .module th,
+.app-card-grid .module td {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--ay-border);
+  color: var(--ay-text);
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.app-card-grid .module tr:last-child th,
+.app-card-grid .module tr:last-child td {
+  border-bottom: none;
+}
+
+.app-card-grid .module a.addlink,
+.app-card-grid .module a.changelink,
+.app-card-grid .module a.viewlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* Sidebar / Recent Actions panel */
+.dashboard-layout-sidebar {
+  flex: 0 0 280px;
+  position: sticky;
+  top: 1rem;
+}
+
+.dashboard-layout-sidebar .module {
+  background: var(--ay-surface);
+  border: 1px solid var(--ay-border);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.dashboard-layout-sidebar h2 {
+  background: var(--adminya-accent-dark);
+  color: #fff;
+  padding: 0.75rem 1rem;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.dashboard-layout-sidebar h3 {
+  padding: 0.5rem 1rem;
+  margin: 0;
+  color: var(--ay-text-muted);
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--ay-border);
+}
+
+.dashboard-layout-sidebar .actionlist {
+  padding: 0.5rem 1rem;
+  margin: 0;
+  list-style: none;
+}
+
+.dashboard-layout-sidebar .actionlist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.15rem 0.5rem;
+  padding: 0.35rem 0 1.1rem 0;
+  color: var(--ay-text);
+  word-break: normal;
+  overflow-wrap: break-word;
+  background: none !important;
+  padding-left: 0 !important;
+  position: relative;
+}
+
+.dashboard-layout-sidebar .actionlist li .actionlist-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-layout-sidebar .actionlist li br {
+  display: none;
+}
+
+.dashboard-layout-sidebar .actionlist li .mini.quiet {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  font-size: 0.75rem;
+}
+
+.dashboard-layout-sidebar .actionlist li::after {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.dashboard-layout-sidebar .actionlist li.addlink::after {
+  content: '+';
+  color: var(--adminya-accent);
+  font-weight: 700;
+}
+
+.dashboard-layout-sidebar .actionlist li.changelink::after {
+  content: '✏️';
+}
+
+.dashboard-layout-sidebar .actionlist li.deletelink::after {
+  content: '✕';
+  color: var(--ay-danger);
+  font-weight: 700;
+}
+
+.dashboard-layout-sidebar p {
+  padding: 0.5rem 1rem;
+  margin: 0;
+  color: var(--ay-text-muted);
+}
+
+/* Light theme card shadows */
+html[data-theme="light"] .app-card-grid .module,
+html[data-theme="light"] .dashboard-layout-sidebar .module {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+html[data-theme="light"] .app-card-grid .module:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10);
+}
+
+/* Responsive: stack cards and sidebar on narrow screens */
+@media (max-width: 1024px) {
+  .dashboard-layout {
+    flex-direction: column;
+  }
+  .app-card-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "academictutoring"
+      "accounts"
+      "payments"
+      "simulators"
+      "auth";
+  }
+  .app-card-grid .app-academicTutoring { grid-area: academictutoring; }
+  .dashboard-layout-sidebar {
+    flex: 1 1 auto;
+    width: 100%;
+    position: static;
+  }
+}
+
+html[data-theme="light"] .dashboard-grid .module:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10);
+}

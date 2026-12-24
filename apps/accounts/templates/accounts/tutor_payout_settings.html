@@ -1,0 +1,120 @@
+{% extends "dashboard_tutor.html" %}
+{% load static %}
+
+{% block page_title %}Método de Cobro{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h4 class="fw-bold mb-4" style="font-family:var(--font-display);">🏦 Método de Cobro</h4>
+
+    <div class="p-4 rounded-3" style="background:var(--ay-surface);border:1px solid var(--ay-border);">
+      <p style="font-size:0.82rem;color:var(--ay-text-muted);margin-bottom:1rem;">
+        Registra una cuenta bancaria simulada para recibir el 50% de comisión por cada sesión completada.
+        Solo se almacenan los últimos 4 dígitos del número de cuenta.
+      </p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if profile.payout_account_last_four %}
+        <div class="p-3 mb-3 rounded-2"
+             style="background:hsla(160,60%,50%,.08);border:1px solid hsla(160,60%,50%,.25);">
+          <div style="font-size:0.9rem;font-weight:700;letter-spacing:2px;color:var(--ay-text);font-family:monospace;">
+            **** **** {{ profile.payout_account_last_four }}
+          </div>
+          <div style="font-size:0.78rem;color:var(--ay-text-muted);margin-top:2px;">
+            {{ profile.payout_account_bank_name|default:"" }} — Cuenta {{ profile.get_payout_account_type_display }} terminada en {{ profile.payout_account_last_four }}
+            {% if profile.payout_account_holder_name %}
+            &middot; {{ profile.payout_account_holder_name }}
+            {% endif %}
+            {% if profile.payout_account_updated_at %}
+            &middot; Actualizada el {{ profile.payout_account_updated_at|date:"d/m/Y" }}
+            {% endif %}
+          </div>
+          <button type="button" id="btn-change-account" class="btn btn-sm mt-2"
+                  style="background:var(--ay-surface-2);color:var(--ay-text);border:1px solid var(--ay-border);border-radius:var(--radius-sm);font-size:0.78rem;">
+            🔄 Cambiar cuenta
+          </button>
+        </div>
+        <div id="payout-account-form" style="display:none;">
+        {% else %}
+        <div id="payout-account-form">
+        {% endif %}
+          {# A disabled fieldset locks every field inside, browser-natively #}
+          <fieldset {% if has_active_block %}disabled{% endif %} style="border:none;margin:0;padding:0;">
+          <div class="mb-3">
+            <label for="{{ form.payout_account_number.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.payout_account_number.label }}</label>
+            {{ form.payout_account_number }}
+            <small style="color:var(--ay-text-muted);font-size:0.78rem;">{{ form.payout_account_number.help_text }}</small>
+            {% if form.payout_account_number.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.payout_account_number.errors }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3 p-2 rounded-2" style="background:hsla(222,47%,6%,.04);border:1px solid var(--ay-border);font-size:0.85rem;color:var(--ay-text-muted);">
+            Cédula registrada:
+            {% if profile.cedula %}
+              <strong style="color:var(--ay-text);">{{ profile.cedula }}</strong>
+            {% else %}
+              <em>No registrada — actualiza tu perfil.</em>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ form.payout_account_type.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.payout_account_type.label }}</label>
+            {{ form.payout_account_type }}
+            {% if form.payout_account_type.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.payout_account_type.errors }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <label for="{{ form.payout_account_holder_name.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.payout_account_holder_name.label }}</label>
+            {{ form.payout_account_holder_name }}
+            {% if form.payout_account_holder_name.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.payout_account_holder_name.errors }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <label for="{{ form.payout_account_bank_name.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.payout_account_bank_name.label }}</label>
+            {{ form.payout_account_bank_name }}
+            {% if form.payout_account_bank_name.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.payout_account_bank_name.errors }}</div>{% endif %}
+          </div>
+          </fieldset>
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+          <a href="{% url 'tutor_dashboard' %}" class="btn"
+             style="background:var(--ay-surface-2);color:var(--ay-text);border:1px solid var(--ay-border);border-radius:var(--radius-sm);">
+            ← Volver al Dashboard
+          </a>
+          <button type="submit" class="btn fw-bold" {% if has_active_block %}disabled{% endif %}
+                  style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;border-radius:var(--radius-sm);padding:0.6rem 2rem;">
+            💾 Guardar Cuenta
+          </button>
+        </div>
+      </form>
+
+      {% if profile.payout_account_last_four and not has_active_block %}
+      <form method="post" action="{% url 'tutor_payout_account_delete' %}" class="mt-3"
+            onsubmit="return confirm('¿Eliminar tu cuenta de cobro? No podrás crear bloques de disponibilidad hasta registrar una nueva.');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm"
+                style="background:transparent;color:var(--ay-danger);border:1px solid var(--ay-danger);border-radius:var(--radius-sm);font-size:0.78rem;">
+          🗑️ Eliminar cuenta de cobro
+        </button>
+      </form>
+      {% endif %}
+
+      {% if profile.payout_account_last_four and has_active_block %}
+      <p class="mt-3" style="font-size:0.82rem;color:var(--ay-text-muted);">
+        Tu cuenta bancaria no se puede editar mientras tengas un bloque de disponibilidad activo.
+        Si hay un problema con tus datos bancarios, escríbenos a
+        <a href="mailto:apruebaya@hotmail.com" style="color:var(--ay-primary);">apruebaya@hotmail.com</a>
+        y te ayudamos.
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'accounts/js/tutor_payout_settings.js' %}"></script>
+{% endblock %}

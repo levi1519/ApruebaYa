@@ -1,0 +1,338 @@
+{% extends "dashboard_student.html" %}
+{% load static simulator_extras %}
+
+{% block page_title %}Recursos Académicos{% endblock %}
+
+{% block content %}
+
+<div style="background:var(--ay-surface);padding:2rem 0;margin-bottom:2rem;border-bottom:1px solid var(--ay-border);">
+  <div style="max-width:1200px;margin:0 auto;padding:0 1rem;">
+    <h1 style="font-size:2.5rem;font-weight:700;font-family:var(--font-display);margin:0 0 0.5rem 0;color:var(--ay-text);">
+      📚 Recursos Académicos
+    </h1>
+    <p style="font-size:1.1rem;color:var(--ay-text-muted);margin:0;">
+      Simuladores y materiales organizados por materia y sesión
+    </p>
+  </div>
+</div>
+
+<div style="max-width:1200px;margin:0 auto;padding:0 1rem 2rem 1rem;">
+
+  {% if messages %}
+    {% for message in messages %}
+      <div style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);padding:1rem;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;color:var(--ay-text);">
+        {{ message }}
+        <button type="button" style="background:none;border:none;color:var(--ay-text-muted);cursor:pointer;font-size:1.5rem;padding:0;" onclick="this.parentElement.style.display='none';">
+          ×
+        </button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if subjects_data %}
+
+    <div style="max-height:70vh;overflow-y:auto;">
+    {% for subject in subjects_data %}
+      {% with subj_idx=forloop.counter0 %}
+
+        <!-- Subject-level toggle button -->
+        <div style="margin-bottom:0.5rem;">
+          <button class="accordion-toggle"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#collapse-subject-{{ subj_idx }}"
+                  aria-expanded="true"
+                  style="width:100%;display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1rem;background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);cursor:pointer;color:var(--ay-text);font-size:1.25rem;font-weight:700;font-family:var(--font-display);text-align:left;">
+            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            {{ subject.name }}
+          </button>
+
+          <div class="collapse show" id="collapse-subject-{{ subj_idx }}">
+            <div style="margin-top:1rem;">
+
+              {% for sess in subject.sessions %}
+                <div style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);margin-bottom:1.5rem;overflow:hidden;">
+
+                  <!-- Session header -->
+                  <div style="padding:1rem 1.5rem;background:var(--ay-surface-2);border-bottom:1px solid var(--ay-border);display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                      <strong style="color:var(--ay-text);">{{ sess.tutor.name }}</strong>
+                      <small style="color:var(--ay-text-muted);margin-left:0.75rem;">
+                        {{ sess.session.scheduled_date|date:"d/m/Y" }} · {{ sess.session.scheduled_time|time:"H:i" }}–{{ sess.session.end_time|time:"H:i" }}
+                      </small>
+                    </div>
+                  </div>
+
+                  <!-- Session materials -->
+                  {% if sess.materials %}
+                    <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--ay-border-subtle);">
+                      <small style="color:var(--ay-text-muted);font-weight:600;display:block;margin-bottom:0.5rem;">
+                        📎 Materiales de la sesión
+                      </small>
+                      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                        {% for mat in sess.materials %}
+                          {% if mat.material_type == 'video_url' and mat.url %}
+                            <a href="{{ mat.url }}" target="_blank"
+                               style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.35rem 0.75rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);border-radius:0.25rem;color:var(--ay-primary);text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s ease;"
+                               onmouseover="this.style.background='var(--ay-primary)';this.style.color='white';"
+                               onmouseout="this.style.background='var(--ay-surface-2)';this.style.color='var(--ay-primary)';">
+                              🎬 Ver clase
+                            </a>
+                          {% elif mat.material_type == 'resource_url' and mat.url %}
+                            <a href="{{ mat.url }}" target="_blank"
+                               style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.35rem 0.75rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);border-radius:0.25rem;color:var(--ay-accent);text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s ease;"
+                               onmouseover="this.style.background='var(--ay-accent)';this.style.color='white';"
+                               onmouseout="this.style.background='var(--ay-surface-2)';this.style.color='var(--ay-accent)';">
+                              🔗 Recurso
+                            </a>
+                          {% endif %}
+                        {% endfor %}
+                        {% with pdfs=sess.materials|filter_by_type:"pdf_material" %}
+                          {% for mat in pdfs %}
+                            {% if forloop.first %}
+                              {% if mat.file %}
+                              <a href="{{ mat.file.url }}" target="_blank"
+                                 style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.35rem 0.75rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);border-radius:0.25rem;color:var(--ay-text);text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s ease;"
+                                 onmouseover="this.style.background='var(--ay-primary)';this.style.color='white';"
+                                 onmouseout="this.style.background='var(--ay-surface-2)';this.style.color='var(--ay-text)';">
+                                📄 {{ mat.filename|default:"PDF" }}
+                              </a>
+                              {% elif mat.url %}
+                              <a href="{{ mat.url }}" target="_blank"
+                                 style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.35rem 0.75rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);border-radius:0.25rem;color:var(--ay-text);text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s ease;"
+                                 onmouseover="this.style.background='var(--ay-primary)';this.style.color='white';"
+                                 onmouseout="this.style.background='var(--ay-surface-2)';this.style.color='var(--ay-text)';">
+                                📄 {{ mat.filename|default:"PDF" }}
+                              </a>
+                              {% endif %}
+                            {% endif %}
+                          {% endfor %}
+                          {% if pdfs|length > 1 %}
+                          <button type="button"
+                                  class="accordion-toggle collapsed"
+                                  data-bs-toggle="collapse"
+                                  data-bs-target="#pdf-more-{{ sess.session.id }}"
+                                  style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.35rem 0.75rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);border-radius:0.25rem;color:var(--ay-text);font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.2s ease;border:none;"
+                                  onmouseover="this.style.background='var(--ay-primary)';this.style.color='white';"
+                                  onmouseout="this.style.background='var(--ay-surface-2)';this.style.color='var(--ay-text)';">
+                            📄 {{ pdfs|length }} PDFs
+                          </button>
+                          <div class="collapse" id="pdf-more-{{ sess.session.id }}">
+                            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;padding-top:0.5rem;">
+                              {% for mat in pdfs|slice:"1:" %}
+                                {% if mat.file %}
+                                <a href="{{ mat.file.url }}" target="_blank"
+                                   style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.35rem 0.75rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);border-radius:0.25rem;color:var(--ay-text);text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s ease;"
+                                   onmouseover="this.style.background='var(--ay-primary)';this.style.color='white';"
+                                   onmouseout="this.style.background='var(--ay-surface-2)';this.style.color='var(--ay-text)';">
+                                  📄 {{ mat.filename|default:"PDF" }}
+                                </a>
+                                {% elif mat.url %}
+                                <a href="{{ mat.url }}" target="_blank"
+                                   style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.35rem 0.75rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);border-radius:0.25rem;color:var(--ay-text);text-decoration:none;font-size:0.85rem;font-weight:600;transition:all 0.2s ease;"
+                                   onmouseover="this.style.background='var(--ay-primary)';this.style.color='white';"
+                                   onmouseout="this.style.background='var(--ay-surface-2)';this.style.color='var(--ay-text)';">
+                                  📄 {{ mat.filename|default:"PDF" }}
+                                </a>
+                                {% endif %}
+                              {% endfor %}
+                            </div>
+                          </div>
+                          {% endif %}
+                        {% endwith %}
+                      </div>
+                    </div>
+                  {% endif %}
+
+                  <!-- Diagnostic simulators -->
+                  {% for sim in sess.diagnostics %}
+                    <div style="{% if not forloop.last %}border-bottom:1px solid var(--ay-border-subtle);{% endif %}">
+
+                      <!-- Simulator toggle button -->
+                      <button class="accordion-toggle"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#collapse-sim-{{ sim.id }}"
+                              aria-expanded="true"
+                              style="width:100%;display:flex;align-items:center;gap:0.5rem;padding:1rem 1.5rem;background:transparent;border:none;cursor:pointer;color:var(--ay-text);text-align:left;">
+                        <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                          <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                        <span style="background:var(--ay-primary);color:white;padding:0.25rem 0.6rem;border-radius:0.25rem;font-size:0.75rem;font-weight:600;flex-shrink:0;">
+                          {{ sim.get_simulator_type_display }}
+                        </span>
+                        <span style="font-size:0.95rem;font-weight:600;font-family:var(--font-display);">
+                          {{ sim.title }}
+                        </span>
+                      </button>
+
+                      <div class="collapse show" id="collapse-sim-{{ sim.id }}">
+                        <div style="padding:0 1.5rem 1rem 3rem;">
+
+                          <!-- Attempt info -->
+                          <div style="margin:0.25rem 0 0.75rem 0;">
+                            <small style="color:var(--ay-text-muted);">
+                              Intentos: {{ sim.attempt_count }}
+                            </small>
+                            {% if sim.last_attempt %}
+                              <small style="color:{% if sim.last_attempt.score >= 100 %}#43d9ad{% else %}var(--ay-danger){% endif %};margin-left:1rem;font-weight:600;">
+                                Último puntaje: {{ sim.last_attempt.score|floatformat:1 }}%
+                              </small>
+                            {% endif %}
+                          </div>
+
+                          <!-- Action buttons -->
+                          <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem;">
+                            <a href="{% url 'simulators:detail' sim.pk %}"
+                               style="padding:0.4rem 0.8rem;background:transparent;border:1px solid var(--ay-primary);color:var(--ay-primary);text-decoration:none;border-radius:0.25rem;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s ease;"
+                               onmouseover="this.style.background='var(--ay-primary)';this.style.color='white';"
+                               onmouseout="this.style.background='transparent';this.style.color='var(--ay-primary)';">
+                              Ver detalle
+                            </a>
+                            {% if sim.last_attempt and sim.last_attempt.status == 'in_progress' %}
+                              <a href="{% url 'simulators:attempt' sim.pk sim.last_attempt.pk %}"
+                                 style="padding:0.4rem 0.8rem;background:var(--ay-primary);color:white;border:none;border-radius:0.25rem;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s ease;text-decoration:none;"
+                                 onmouseover="this.style.opacity='0.9';"
+                                 onmouseout="this.style.opacity='1';">
+                                Continuar
+                              </a>
+                            {% elif sim.can_attempt %}
+                              <form method="post" action="{% url 'simulators:start' sim.pk %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        style="padding:0.4rem 0.8rem;background:var(--ay-primary);color:white;border:none;border-radius:0.25rem;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s ease;"
+                                        onmouseover="this.style.opacity='0.9';"
+                                        onmouseout="this.style.opacity='1';">
+                                  {% if sim.attempt_count == 0 %}Iniciar{% else %}Reintentar{% endif %}
+                                </button>
+                              </form>
+                            {% endif %}
+                            {% if sim.last_attempt.weak_topics %}
+                              {% if sim.reinforcement %}
+                              <form method="post" action="{% url 'simulators:start' sim.reinforcement.pk %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        style="padding:0.4rem 0.8rem;background:var(--ay-secondary);color:#1a1a2e;border:none;border-radius:0.25rem;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s ease;"
+                                        onmouseover="this.style.opacity='0.85';"
+                                        onmouseout="this.style.opacity='1';">
+                                  Realizar Refuerzo
+                                </button>
+                              </form>
+                              {% elif sim.last_attempt.reinforcement_resolved_at %}
+                              <span style="padding:0.4rem 0.8rem;background:var(--ay-surface-2);color:#43d9ad;border:1px solid #43d9ad;border-radius:0.25rem;font-weight:600;font-size:0.85rem;cursor:default;"
+                                    title="Resolviste el refuerzo de este intento con 100%">
+                                Refuerzo completado ✓
+                              </span>
+                              {% else %}
+                              <form method="post" action="{% url 'simulators:reinforce' sim.pk sim.last_attempt.pk %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="button"
+                                        style="padding:0.4rem 0.8rem;background:var(--ay-secondary);color:#1a1a2e;border:none;border-radius:0.25rem;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s ease;"
+                                        onmouseover="this.style.opacity='0.85';"
+                                        onmouseout="this.style.opacity='1';"
+                                        onclick="if(confirm('Generar simulacro de refuerzo con las preguntas que fallaste? Estar\u00e1 listo al instante.')) this.form.submit()">
+                                  Crear Refuerzo
+                                </button>
+                              </form>
+                              {% endif %}
+                            {% else %}
+                              <span style="padding:0.4rem 0.8rem;background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);border-radius:0.25rem;font-weight:600;font-size:0.85rem;cursor:not-allowed;opacity:.6;"
+                                    title="Disponible solo si tu desempe\u00f1o en alg\u00fan tema fue menor al 60%">
+                                Refuerzo no disponible
+                              </span>
+                            {% endif %}
+                          </div>
+
+                          <!-- Nested reinforcement -->
+                          {% if sim.reinforcement %}
+                            <div style="margin-top:0.75rem;padding:0.75rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);border-radius:var(--radius);">
+                              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+                                <span style="background:var(--ay-secondary);color:#1a1a2e;padding:0.25rem 0.6rem;border-radius:0.25rem;font-size:0.75rem;font-weight:600;">
+                                  {{ sim.reinforcement.get_simulator_type_display }}
+                                </span>
+                                <small style="color:var(--ay-text-muted);font-size:0.8rem;">
+                                  {{ sim.reinforcement.created_at|date:"d/m/Y" }}
+                                </small>
+                              </div>
+                              <h6 style="font-size:0.9rem;font-weight:600;margin:0 0 0.25rem 0;color:var(--ay-text);font-family:var(--font-display);">
+                                {{ sim.reinforcement.title }}
+                              </h6>
+                              <div style="margin:0.25rem 0 0.5rem 0;">
+                                {% if sim.reinforcement.last_attempt %}
+                                  <small style="color:{% if sim.reinforcement.last_attempt.score >= 100 %}#43d9ad{% else %}var(--ay-danger){% endif %};font-weight:600;">
+                                    Último puntaje: {{ sim.reinforcement.last_attempt.score|floatformat:1 }}%
+                                  </small>
+                                {% endif %}
+                              </div>
+                              <div style="display:flex;gap:0.5rem;">
+                                <a href="{% url 'simulators:detail' sim.reinforcement.pk %}"
+                                   style="padding:0.35rem 0.7rem;background:transparent;border:1px solid var(--ay-secondary);color:var(--ay-secondary);text-decoration:none;border-radius:0.25rem;font-weight:600;font-size:0.8rem;cursor:pointer;transition:all 0.2s ease;"
+                                   onmouseover="this.style.background='var(--ay-secondary)';this.style.color='#1a1a2e';"
+                                   onmouseout="this.style.background='transparent';this.style.color='var(--ay-secondary)';">
+                                  Ver detalle
+                                </a>
+                                {% if sim.reinforcement.last_attempt and sim.reinforcement.last_attempt.status == 'in_progress' %}
+                                  <a href="{% url 'simulators:attempt' sim.reinforcement.pk sim.reinforcement.last_attempt.pk %}"
+                                     style="padding:0.35rem 0.7rem;background:var(--ay-secondary);color:#1a1a2e;border:none;border-radius:0.25rem;font-weight:600;font-size:0.8rem;cursor:pointer;transition:all 0.2s ease;text-decoration:none;"
+                                     onmouseover="this.style.opacity='0.85';"
+                                     onmouseout="this.style.opacity='1';">
+                                    Continuar
+                                  </a>
+                                {% elif sim.reinforcement.can_attempt %}
+                                  <form method="post" action="{% url 'simulators:start' sim.reinforcement.pk %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            style="padding:0.35rem 0.7rem;background:var(--ay-secondary);color:#1a1a2e;border:none;border-radius:0.25rem;font-weight:600;font-size:0.8rem;cursor:pointer;transition:all 0.2s ease;"
+                                            onmouseover="this.style.opacity='0.85';"
+                                            onmouseout="this.style.opacity='1';">
+                                      {% if sim.reinforcement.attempt_count == 0 %}Iniciar{% else %}Reintentar{% endif %}
+                                    </button>
+                                  </form>
+                                {% endif %}
+                              </div>
+                            </div>
+                          {% endif %}
+
+                        </div>
+                      </div>
+
+                    </div>
+                  {% endfor %}
+
+                </div>
+              {% endfor %}
+
+            </div>
+          </div>
+        </div>
+
+      {% endwith %}
+    {% endfor %}
+    </div>
+
+  {% else %}
+
+    <div style="text-align:center;padding:4rem 1rem;background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+      <div style="font-size:4rem;margin-bottom:1rem;">📚</div>
+      <h4 style="font-size:1.5rem;font-weight:700;color:var(--ay-text);margin:0 0 1rem 0;font-family:var(--font-display);">
+        No tienes recursos académicos disponibles aún
+      </h4>
+      <p style="color:var(--ay-text-muted);font-size:1rem;margin:0 0 2rem 0;line-height:1.6;">
+        Los simuladores y materiales aparecerán aquí una vez que<br>
+        tu tutor complete los recursos de las sesiones.
+      </p>
+      <a href="{% url 'client_dashboard' %}"
+         style="display:inline-block;padding:0.8rem 1.5rem;background:var(--ay-primary);color:white;text-decoration:none;border-radius:0.25rem;font-weight:600;cursor:pointer;transition:all 0.2s ease;"
+         onmouseover="this.style.opacity='0.9';"
+         onmouseout="this.style.opacity='1';">
+        Ir a mi panel
+      </a>
+    </div>
+
+  {% endif %}
+
+</div>
+
+<script src="{% static 'simulators/js/list.js' %}"></script>
+
+{% endblock %}

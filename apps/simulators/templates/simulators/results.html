@@ -1,0 +1,214 @@
+{% extends "dashboard_student.html" %}
+{% load static %}
+{% load simulator_extras %}
+
+{% block page_title %}Resultados — {{ simulator.title }}{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="{% static 'simulators/css/results.css' %}">
+{% endblock %}
+
+{% block content %}
+
+  <div class="container mt-4 mb-5" style="max-width:860px;">
+
+    <!-- Score hero -->
+    <div class="score-hero">
+      <h2 class="fw-bold mb-2" style="font-family:var(--font-display);">{{ simulator.title }}</h2>
+      <p style="color:var(--ay-text-muted);" class="mb-4">{{ simulator.subject_ref.name|default:"Sin materia" }}{% if simulator.simulator_type != 'reinforcement' %} — Intento #{{ attempt.attempt_number }}{% endif %}</p>
+
+      {% with score_val=attempt.score|floatformat:0 %}
+      <div class="score-ring" style="background:conic-gradient({% if attempt.score >= 100 %}#43D9AD{% else %}var(--ay-danger){% endif %} {{ score_val }}%,var(--ay-border) 0%);border-radius:50%;">
+        <div class="score-inner">
+          <span class="score-number" style="color:{% if attempt.score >= 100 %}#43D9AD{% else %}var(--ay-danger){% endif %};">
+            {{ attempt.score|floatformat:1 }}%
+          </span>
+          <span style="font-size:.85rem;color:var(--ay-text-muted);">Puntaje</span>
+        </div>
+      </div>
+      {% endwith %}
+
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-value" style="color:#43D9AD;">{{ attempt.correct_count }}</div><div class="stat-name">Correctas</div></div>
+        <div class="stat-item"><div class="stat-value" style="color:var(--ay-danger);">{{ attempt.incorrect_count }}</div><div class="stat-name">Incorrectas</div></div>
+      </div>
+    </div>
+
+    <!-- Weak topics -->
+    {% if weak_topics %}
+    <div class="weak-alert">
+      <p class="fw-bold mb-2" style="color:var(--ay-secondary);">⚠️ Temas para reforzar</p>
+      <div>{% for topic in weak_topics %}<span class="weak-chip">{{ topic }}</span>{% endfor %}</div>
+    </div>
+    {% endif %}
+
+    <!-- Performance by topic -->
+    {% if performance_by_topic %}
+    <div class="result-card">
+      <p class="section-head collapsible" id="shead-topics" onclick="toggleSection('topics')">
+        <span>📊 Desempeño por tema</span>
+        <span class="result-chevron">▼</span>
+      </p>
+      <div class="section-body" id="sbody-topics">
+      {% for topic, stats in performance_by_topic.items %}
+      <div class="topic-bar-wrap">
+        <div class="topic-bar-label">
+          <span>{{ topic }}</span>
+          <span style="color:{% if stats.correct == stats.total %}#43D9AD{% else %}var(--ay-danger){% endif %};font-weight:700;">
+            {{ stats.pct|floatformat:1 }}%
+            <span style="color:var(--ay-text-muted);font-weight:400;font-size:.82rem;">({{ stats.correct }}/{{ stats.total }})</span>
+          </span>
+        </div>
+        <div class="topic-bar-track">
+          <div class="topic-bar-fill" style="width:{{ stats.pct|floatformat:0 }}%;background:{% if stats.correct == stats.total %}#43D9AD{% else %}var(--ay-danger){% endif %};"></div>
+        </div>
+      </div>
+      {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Detailed results -->
+    <div class="result-card">
+      <p class="section-head collapsible" id="shead-questions" onclick="toggleSection('questions')">
+        <span>📋 Revisión detallada — {{ result_rows|length }} preguntas</span>
+        <span class="result-chevron">▼</span>
+      </p>
+      <div class="section-body" id="sbody-questions">
+      {% for row in result_rows %}
+      <div class="result-row {% if row.is_correct %}correct{% else %}incorrect{% endif %}" id="rrow-{{ forloop.counter }}">
+
+        <div class="result-header" onclick="toggleResult({{ forloop.counter }})">
+          <div class="result-status-icon">{% if row.is_correct %}✓{% else %}✗{% endif %}</div>
+          <div class="result-q-text">{{ forloop.counter }}. {{ row.question.statement|truncatechars:120 }}</div>
+          <span class="result-chevron">▼</span>
+        </div>
+
+        <div class="result-body" id="rbody-{{ forloop.counter }}">
+          <div style="margin-bottom:14px;">
+            <p style="font-size:.75rem;color:var(--ay-text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Pregunta completa</p>
+            <div style="font-size:.95rem;color:var(--ay-text);line-height:1.7;">{{ row.question.statement }}</div>
+            {% if row.question.image %}
+            <img src="{{ row.question.image.url }}" alt="Imagen de apoyo"
+                 style="max-width:100%;max-height:180px;border-radius:8px;
+                        margin:8px 0 14px;border:1px solid var(--ay-border);">
+            {% endif %}
+          </div>
+
+          <div style="margin-bottom:14px;">
+            {% if row.selected %}
+              {% if row.is_correct %}
+                <span class="answer-chip selected-right">✓ Tu respuesta: {{ row.selected }}) {% if row.selected == 'A' %}{{ row.question.option_a }}{% elif row.selected == 'B' %}{{ row.question.option_b }}{% elif row.selected == 'C' %}{{ row.question.option_c }}{% else %}{{ row.question.option_d }}{% endif %}</span>
+              {% else %}
+                <span class="answer-chip selected-wrong">✗ Tu respuesta: {{ row.selected }}) {% if row.selected == 'A' %}{{ row.question.option_a }}{% elif row.selected == 'B' %}{{ row.question.option_b }}{% elif row.selected == 'C' %}{{ row.question.option_c }}{% else %}{{ row.question.option_d }}{% endif %}</span>
+                <span class="answer-chip correct-answer">✓ Correcta: {{ row.correct }}) {% if row.correct == 'A' %}{{ row.question.option_a }}{% elif row.correct == 'B' %}{{ row.question.option_b }}{% elif row.correct == 'C' %}{{ row.question.option_c }}{% else %}{{ row.question.option_d }}{% endif %}</span>
+              {% endif %}
+            {% else %}
+              <span class="answer-chip selected-wrong">Sin responder</span>
+              <span class="answer-chip correct-answer">✓ Correcta: {{ row.correct }}) {% if row.correct == 'A' %}{{ row.question.option_a }}{% elif row.correct == 'B' %}{{ row.question.option_b }}{% elif row.correct == 'C' %}{{ row.question.option_c }}{% else %}{{ row.question.option_d }}{% endif %}</span>
+            {% endif %}
+          </div>
+
+          <!-- 4 opciones -->
+          {% with opt_images=row.question|get_option_images %}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+            {% for opt_letter, opt_text in row.question|get_options %}
+            <div style="padding:10px 14px;border-radius:8px;font-size:.87rem;
+              border:1px solid {% if opt_letter == row.correct %}rgba(67,217,173,.4){% elif opt_letter == row.selected and not row.is_correct %}hsla(0,84%,60%,.4){% else %}var(--ay-border){% endif %};
+              background:{% if opt_letter == row.correct %}rgba(67,217,173,.08){% elif opt_letter == row.selected and not row.is_correct %}hsla(0,84%,60%,.08){% else %}var(--ay-surface-2){% endif %};">
+              <span style="font-weight:700;color:{% if opt_letter == row.correct %}#43D9AD{% elif opt_letter == row.selected and not row.is_correct %}var(--ay-danger){% else %}var(--ay-text-muted){% endif %};">{{ opt_letter }})</span>
+              <span style="color:{% if opt_letter == row.correct or opt_letter == row.selected %}var(--ay-text){% else %}var(--ay-text-muted){% endif %};margin-left:4px;">{{ opt_text }}</span>
+              {% with img=opt_images|getitem:opt_letter %}
+                {% if img %}<img src="{{ img.url }}" style="max-width:140px;max-height:100px;border-radius:4px;margin-left:6px;display:block;margin-top:4px;">{% endif %}
+              {% endwith %}
+            </div>
+            {% endfor %}
+          </div>
+          {% endwith %}
+
+          {% if row.explanation %}
+          <div class="explanation-box">
+            <div class="explanation-title">💡 Explicación</div>
+            <div style="font-size:.92rem;color:var(--ay-text);line-height:1.7;">{{ row.explanation }}</div>
+          </div>
+          {% endif %}
+
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:.72rem;background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text-muted);padding:3px 10px;border-radius:20px;">📌 {{ row.question.topic_tag }}</span>
+            <span style="font-size:.72rem;padding:3px 10px;border-radius:20px;
+              {% if row.question.difficulty == 'low' %}background:rgba(67,217,173,.15);color:#43D9AD;
+              {% elif row.question.difficulty == 'medium' %}background:hsla(48,96%,53%,.15);color:var(--ay-secondary);
+              {% else %}background:hsla(0,84%,60%,.15);color:var(--ay-danger);{% endif %}">
+              {{ row.question.get_difficulty_display }}
+            </span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="d-flex gap-3 flex-wrap justify-content-center mt-4">
+      {% if can_retry %}
+      <form method="post" action="{% url 'simulators:start' simulator.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn fw-bold"
+                style="background:var(--ay-primary);color:#fff;border:none;padding:12px 32px;border-radius:50px;font-family:var(--font-display);">
+          🔄 Reintentar
+        </button>
+      </form>
+      {% endif %}
+
+      {% with reinf=simulator.reinforcements.first %}
+        {% if weak_topics %}
+          {% if reinf %}
+          <form method="post" action="{% url 'simulators:start' reinf.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn fw-bold"
+                    style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;padding:12px 32px;border-radius:50px;font-family:var(--font-display);">
+              🎯 Realizar Refuerzo
+              <small class="d-block" style="font-size:.7rem;opacity:.8;">{{ weak_topics|length }} tema(s) débil(es)</small>
+            </button>
+          </form>
+          {% elif attempt.reinforcement_resolved_at %}
+          <span class="btn fw-bold"
+                style="background:var(--ay-surface-2);color:#43D9AD;border:1px solid #43D9AD;padding:12px 32px;border-radius:50px;font-family:var(--font-display);cursor:default;"
+                title="Resolviste el refuerzo de este intento con 100% el {{ attempt.reinforcement_resolved_at|date:'d/m/Y H:i' }}">
+            🎯 Refuerzo completado ✓
+          </span>
+          {% else %}
+          <form method="post" action="{% url 'simulators:reinforce' simulator.pk attempt.pk %}">
+            {% csrf_token %}
+            <button type="button" class="btn fw-bold"
+                    style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;padding:12px 32px;border-radius:50px;font-family:var(--font-display);"
+                    onclick="if(confirm('Generar simulacro de refuerzo con las preguntas que fallaste? Estar\u00e1 listo al instante.')) this.form.submit()">
+              🎯 Crear Refuerzo
+              <small class="d-block" style="font-size:.7rem;opacity:.8;">{{ weak_topics|length }} tema(s) débil(es)</small>
+            </button>
+          </form>
+          {% endif %}
+        {% else %}
+          <span class="btn fw-bold"
+                style="background:var(--ay-surface-2);color:var(--ay-text-muted);border:1px solid var(--ay-border);padding:12px 32px;border-radius:50px;font-family:var(--font-display);cursor:not-allowed;opacity:.6;"
+                title="Disponible solo si fallaste alguna pregunta">
+            🎯 Refuerzo no disponible
+          </span>
+        {% endif %}
+      {% endwith %}
+
+      <a href="{% url 'simulators:list' %}" class="btn"
+         style="background:var(--ay-surface-2);color:var(--ay-text);border:1px solid var(--ay-border);padding:12px 32px;border-radius:50px;">
+        ← Mis Simuladores
+      </a>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="{% static 'simulators/js/results.js' %}"></script>
+{% endblock %}

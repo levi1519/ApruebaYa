@@ -1,0 +1,21 @@
+.form-control, .form-select, textarea {
+  background-color: var(--ay-surface-2) !important;
+  border-color: var(--ay-border) !important;
+  color: var(--ay-text) !important;
+}
+.form-control::placeholder, textarea::placeholder {
+  color: var(--ay-text-muted) !important;
+  opacity: 0.7;
+}
+.form-control:focus, .form-select:focus, textarea:focus {
+  background-color: var(--ay-surface-2) !important;
+  border-color: var(--ay-primary) !important;
+  color: var(--ay-text) !important;
+  box-shadow: 0 0 0 0.2rem rgba(45, 135, 255, 0.15) !important;
+}
+.form-label {
+  color: var(--ay-text) !important;
+}
+.form-text {
+  color: var(--ay-text-muted) !important;
+}

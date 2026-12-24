@@ -1,0 +1,153 @@
+{% extends "landing_base.html" %}
+
+{% block title %}ApruebaYA — Sé Tutor{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section style="padding:80px 0;background:var(--ay-surface-2);border-bottom:1px solid var(--ay-border);">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="badge rounded-pill px-3 py-2 mb-3"
+              style="background:var(--ay-secondary-20);color:var(--ay-secondary);border:1px solid var(--ay-secondary);font-size:0.8rem;">
+          Para Tutores 👨‍🏫
+        </span>
+        <h1 class="display-3 fw-bold mb-4" style="font-family:var(--font-display);color:var(--ay-text);letter-spacing:-0.5px;line-height:1.15;">
+          Comparte tu conocimiento<br>
+          y <span style="color:var(--ay-secondary);">genera ingresos</span>
+        </h1>
+        <p class="lead mb-4" style="color:var(--ay-text-muted);font-weight:500;max-width:480px;">
+          Conecta con estudiantes de todo el país. Tú defines tus materias, horarios y tarifas.
+        </p>
+        <div class="d-flex flex-column flex-md-row gap-3 mt-4">
+          <a href="{% url 'register_tutor' %}"
+             class="btn btn-lg px-5 py-3 fw-bold"
+             style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;border-radius:50px;font-family:var(--font-display);box-shadow:0 4px 20px hsla(48,96%,53%,0.35);">
+            Comenzar a Enseñar
+          </a>
+          <a href="{% url 'tutor_login' %}"
+             class="btn btn-lg px-5 py-3 fw-bold"
+             style="background:transparent;color:var(--ay-secondary);border:2px solid var(--ay-secondary);border-radius:50px;font-family:var(--font-display);">
+            Ya tengo cuenta
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-5 text-center mt-5 mt-lg-0">
+        <div style="font-size:10rem;filter:drop-shadow(0 8px 24px hsla(48,96%,53%,0.2));">🏛️</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section style="padding:72px 0;">
+  <div class="container">
+    <h2 class="fw-bold text-center mb-2" style="font-family:var(--font-display);font-size:2rem;">
+      ¿Por qué enseñar en <span style="color:var(--ay-secondary);">ApruebaYA</span>?
+    </h2>
+    <p class="text-center mb-5" style="color:var(--ay-text-muted);">La plataforma diseñada para que los tutores brillen</p>
+
+    <div class="row g-4">
+
+      <div class="col-md-4">
+        <div class="p-4 rounded-4 h-100"
+             style="background:var(--ay-surface);border:1px solid var(--ay-border);transition:transform .2s,box-shadow .2s;"
+             onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='var(--ay-secondary)';"
+             onmouseout="this.style.transform='none';this.style.borderColor='var(--ay-border)';">
+          <div class="mb-3" style="font-size:2.2rem;">💰</div>
+          <h5 class="fw-bold mb-2" style="font-family:var(--font-display);">Define tu tarifa</h5>
+          <p style="color:var(--ay-text-muted);font-size:0.9rem;">Tú estableces el precio por hora. Sin intermediarios que se queden con tu ganancia.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="p-4 rounded-4 h-100"
+             style="background:var(--ay-surface);border:1px solid var(--ay-border);transition:transform .2s,box-shadow .2s;"
+             onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='var(--ay-secondary)';"
+             onmouseout="this.style.transform='none';this.style.borderColor='var(--ay-border)';">
+          <div class="mb-3" style="font-size:2.2rem;">🗓️</div>
+          <h5 class="fw-bold mb-2" style="font-family:var(--font-display);">Tus horarios</h5>
+          <p style="color:var(--ay-text-muted);font-size:0.9rem;">Acepta o rechaza solicitudes. Enseña cuando más te convenga.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="p-4 rounded-4 h-100"
+             style="background:var(--ay-surface);border:1px solid var(--ay-border);transition:transform .2s,box-shadow .2s;"
+             onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='var(--ay-secondary)';"
+             onmouseout="this.style.transform='none';this.style.borderColor='var(--ay-border)';">
+          <div class="mb-3" style="font-size:2.2rem;">🌎</div>
+          <h5 class="fw-bold mb-2" style="font-family:var(--font-display);">Alcance Nacional</h5>
+          <p style="color:var(--ay-text-muted);font-size:0.9rem;">Llega a estudiantes de todo el país desde donde estés.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="p-4 rounded-4 h-100"
+             style="background:var(--ay-surface);border:1px solid var(--ay-border);transition:transform .2s,box-shadow .2s;"
+             onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='var(--ay-secondary)';"
+             onmouseout="this.style.transform='none';this.style.borderColor='var(--ay-border)';">
+          <div class="mb-3" style="font-size:2.2rem;">📚</div>
+          <h5 class="fw-bold mb-2" style="font-family:var(--font-display);">Tus materias</h5>
+          <p style="color:var(--ay-text-muted);font-size:0.9rem;">Enseña lo que sabes. Selecciona hasta 5 materias y aparece en búsquedas relevantes.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="p-4 rounded-4 h-100"
+             style="background:var(--ay-surface);border:1px solid var(--ay-border);transition:transform .2s,box-shadow .2s;"
+             onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='var(--ay-secondary)';"
+             onmouseout="this.style.transform='none';this.style.borderColor='var(--ay-border)';">
+          <div class="mb-3" style="font-size:2.2rem;">💻</div>
+          <h5 class="fw-bold mb-2" style="font-family:var(--font-display);">Google Meet integrado</h5>
+          <p style="color:var(--ay-text-muted);font-size:0.9rem;">Comparte el enlace de reunión directo en la plataforma. Sin complicaciones.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="p-4 rounded-4 h-100"
+             style="background:var(--ay-surface);border:1px solid var(--ay-border);transition:transform .2s,box-shadow .2s;"
+             onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='var(--ay-secondary)';"
+             onmouseout="this.style.transform='none';this.style.borderColor='var(--ay-border)';">
+          <div class="mb-3" style="font-size:2.2rem;">✅</div>
+          <h5 class="fw-bold mb-2" style="font-family:var(--font-display);">Perfil verificado</h5>
+          <p style="color:var(--ay-text-muted);font-size:0.9rem;">Construye tu reputación. Los estudiantes confían en tutores verificados.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section style="padding:72px 0;background:var(--ay-surface-2);border-top:1px solid var(--ay-border);">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 text-center">
+        <h2 class="fw-bold mb-3" style="font-family:var(--font-display);font-size:2rem;">
+          ¿Listo para empezar a <span style="color:var(--ay-secondary);">enseñar</span>?
+        </h2>
+        <p class="mb-5" style="color:var(--ay-text-muted);">Regístrate gratis y comienza a recibir solicitudes de estudiantes hoy.</p>
+        <div class="d-flex flex-column flex-md-row justify-content-center align-items-center gap-3">
+          <a href="{% url 'register_tutor' %}"
+             class="btn btn-lg px-5 py-3 fw-bold"
+             style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;border-radius:50px;font-family:var(--font-display);font-size:1.1rem;box-shadow:0 4px 20px hsla(48,96%,53%,0.35);">
+            Registrarme como Tutor
+          </a>
+          <div class="d-flex align-items-center px-4 py-3 rounded-pill"
+               style="background:var(--ay-surface);border:1px solid var(--ay-border);">
+            <span style="color:var(--ay-text-muted);" class="me-2">¿Eres estudiante?</span>
+            <a href="{% url 'student_landing' %}"
+               class="fw-bold text-decoration-none"
+               style="color:var(--ay-primary);">
+              Encuentra tu tutor aquí →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

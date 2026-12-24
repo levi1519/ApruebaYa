@@ -1,0 +1,80 @@
+{% extends "auth_base.html" %}
+{% load static %}
+
+{% block auth_accent_color %}var(--ay-secondary){% endblock %}
+{% block auth_icon_bg %}var(--ay-secondary-20){% endblock %}
+{% block auth_btn_class %}background-color:var(--ay-secondary);color:hsl(222,47%,6%);border:none;font-weight:700;{% endblock %}
+
+{% block auth_icon %}
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="auth-accent">
+  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+  <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+</svg>
+{% endblock %}
+
+{% block auth_title %}Iniciar Sesión{% endblock %}
+{% block auth_subtitle %}Accede a tu cuenta de tutor{% endblock %}
+
+{% block auth_form %}
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert py-2 mb-3" style="background:hsla(0,84%,60%,0.12);border:1px solid var(--ay-danger);border-radius:var(--radius-sm);font-size:0.875rem;color:var(--ay-danger);">
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  <div class="mb-3">
+    <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.username.label }}
+    </label>
+    {{ form.username }}
+    {% if form.username.errors %}
+      <div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.username.errors }}</div>
+    {% endif %}
+  </div>
+
+  <div class="mb-4">
+    <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">
+      {{ form.password.label }}
+    </label>
+    <div class="pw-wrap">
+      {{ form.password }}
+      <button type="button" class="toggle-pw" data-target="{{ form.password.id_for_label }}"><svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="5" y1="5" x2="19" y2="19"/></svg></button>
+    </div>
+    {% if form.password.errors %}
+      <div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.password.errors }}</div>
+    {% endif %}
+  </div>
+
+  <button type="submit" class="btn w-100 fw-bold auth-btn" style="padding:0.75rem;">
+    Iniciar Sesión
+  </button>
+
+
+  <div class="text-center mt-3">
+    <a href="{% url 'password_reset_request' %}"
+       style="font-size:0.85rem;color:var(--ay-text-muted);text-decoration:none;">
+      ¿Olvidaste tu contraseña?
+    </a>
+  </div>
+</form>
+<script src="{% static 'accounts/js/password_toggle.js' %}"></script>
+{% endblock %}
+
+{% block auth_links %}
+<p class="mb-1">
+  ¿No tienes cuenta?
+  <a href="{% url 'register_tutor' %}" class="auth-link fw-semibold text-decoration-none">
+    Regístrate como Tutor
+  </a>
+</p>
+<p class="mb-0">
+  ¿Eres estudiante?
+  <a href="{% url 'student_login' %}" class="text-decoration-none" style="color:var(--ay-primary);">
+    Login Estudiante
+  </a>
+</p>
+{% endblock %}

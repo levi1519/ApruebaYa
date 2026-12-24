@@ -1,0 +1,214 @@
+{% extends "dashboard_tutor.html" %}
+{% load static %}
+
+{% block page_title %}Mis Horarios{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'academicTutoring/css/tutor_availability.css' %}">
+{% endblock %}
+
+
+{% block content %}
+
+<div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-3">
+  <div>
+    <h4 class="fw-bold mb-1" style="font-family:var(--font-display);">🗓️ Mis Horarios de Disponibilidad</h4>
+    <p class="mb-0" style="font-size:.875rem;color:var(--ay-text-muted);">
+      Crea un bloque de 14 días y agrega slots con fechas concretas.
+    </p>
+  </div>
+</div>
+
+{% if messages %}
+  {% for msg in messages %}
+    <div class="alert alert-dismissible fade show d-flex align-items-center gap-3 mb-4"
+         role="alert"
+         style="background:{% if 'error' in msg.tags %}hsla(0,84%,60%,.1);border-color:var(--ay-danger){% elif 'warning' in msg.tags %}hsla(48,96%,53%,.1);border-color:var(--ay-secondary){% else %}hsla(160,60%,50%,.1);border-color:#43D9AD{% endif %};border:1px solid;border-radius:var(--radius-sm);">
+      <span style="font-size:1.2rem;">{% if 'error' in msg.tags %}⚠️{% elif 'warning' in msg.tags %}⚠️{% else %}✅{% endif %}</span>
+      <div style="color:var(--ay-text);font-size:.875rem;">{{ msg }}</div>
+      <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+<div class="row g-4">
+
+  {% if active_block %}
+
+  <!-- ── Left panel: 14-day calendar grid ── -->
+  <div class="col-lg-7">
+    <div class="card" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+      <div class="card-body p-4">
+
+        <!-- Block header -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+          <div>
+            <h5 class="fw-bold mb-0" style="font-family:var(--font-display);">
+              Bloque activo
+            </h5>
+            <div style="font-size:.82rem;color:var(--ay-text-muted);">
+              {{ active_block.start_date|date:"d/m/Y" }} → {{ active_block.end_date|date:"d/m/Y" }}
+              &middot;
+              <span style="color:var(--ay-accent);font-weight:700;">{{ active_block.slot_count }} slots</span>
+            </div>
+          </div>
+          {% if active_block.slot_count == 0 %}
+          <form method="post" action="{% url 'tutor_availability_delete_block' %}"
+                onsubmit="return confirm('¿Cancelar este bloque? Se perderán todos los slots.');">
+            {% csrf_token %}
+            <button type="submit"
+                    class="btn btn-sm fw-semibold"
+                    style="background:hsla(0,84%,60%,.12);color:var(--ay-danger);border:1px solid var(--ay-danger);border-radius:var(--radius-sm);">
+              Cancelar bloque
+            </button>
+          </form>
+          {% endif %}
+        </div>
+
+        {% if not active_block.is_published %}
+        <div class="alert mb-3 py-2 px-3"
+             style="background:hsla(48,96%,53%,.1);border:1px solid var(--ay-secondary);border-radius:var(--radius-sm);font-size:.82rem;">
+          ⚠️ Necesitas al menos <strong>3 slots</strong> para que los estudiantes puedan ver tu disponibilidad.
+          Actualmente tienes <strong>{{ active_block.slot_count|default:0 }}</strong>.
+        </div>
+        {% endif %}
+
+        <!-- 7-column day headers -->
+        <div class="calendar-grid mb-2">
+          <div class="day-name-header">Lun</div>
+          <div class="day-name-header">Mar</div>
+          <div class="day-name-header">Mié</div>
+          <div class="day-name-header">Jue</div>
+          <div class="day-name-header">Vie</div>
+          <div class="day-name-header">Sáb</div>
+          <div class="day-name-header">Dom</div>
+        </div>
+
+        {% for week in weeks %}
+        <div class="calendar-grid mb-2">
+          {% for day_data in week %}
+          {% if day_data is None %}
+          <div class="day-cell day-empty"></div>
+          {% else %}
+          {% with day=day_data.date day_slots=day_data.slots %}
+          <div class="day-cell
+            {% if day < today %}day-past{% endif %}
+            {% if day_slots %}day-has-slots{% endif %}"
+            data-date="{{ day|date:'Y-m-d' }}"
+            {% if day >= today %}
+            role="button"
+            tabindex="0"
+            {% endif %}>
+            <div class="day-cell-date">
+              <span class="day-num">{{ day|date:"j" }}</span>
+              <span class="month-label">{{ day|date:"M" }}</span>
+            </div>
+            <div class="day-cell-slots">
+              {% for slot in day_slots %}
+              <div class="slot-badge {% if slot.is_booked %}booked{% endif %}">
+                <span>{{ slot.start_time|time:"H:i" }}–{{ slot.end_time|time:"H:i" }}</span>
+                {% if not slot.is_booked %}
+                <form method="post" action="{% url 'tutor_availability_delete_slot' slot.pk %}"
+                      class="d-inline" onsubmit="return confirm('¿Eliminar este slot?');">
+                  {% csrf_token %}
+                  <button type="submit" class="slot-del-btn" title="Eliminar slot">✕</button>
+                </form>
+                {% endif %}
+              </div>
+              {% empty %}
+              <div style="font-size:.55rem;color:var(--ay-text-muted);text-align:center;margin-top:2px;">
+                —
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endwith %}
+          {% endif %}
+          {% endfor %}
+        </div>
+        {% endfor %}
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right panel: time input (shown when day selected) ── -->
+  <div class="col-lg-5">
+    <div class="time-input-panel" id="time-input-panel">
+      <div class="card" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-3" style="font-family:var(--font-display);">➕ Agregar slot</h5>
+
+          <p class="mb-3" style="font-size:.9rem;color:var(--ay-text);" id="selected-date-display">
+            Selecciona un día del calendario.
+          </p>
+
+          <form method="post" action="{% url 'tutor_availability_add_slot' %}" id="add-slot-form">
+            {% csrf_token %}
+            <input type="hidden" name="slot_date" id="slot_date_hidden" value="">
+
+            <div class="mb-3">
+              <label for="start_time" class="form-label fw-semibold" style="font-size:.875rem;">
+                Hora de inicio
+              </label>
+              <input type="time" id="start_time" name="start_time" class="form-control" required>
+              <small style="display:block;color:var(--ay-text-muted);font-size:.78rem;margin-top:4px;">
+                La hora de fin se calcula automáticamente (inicio + 2h).
+              </small>
+            </div>
+
+            <button type="submit"
+                    class="btn fw-semibold w-100"
+                    style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;border-radius:var(--radius-sm);padding:.7rem 1rem;">
+              ➕ Agregar slot
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3 p-3 rounded-3"
+         style="background:hsla(48,96%,53%,.07);border:1px solid hsla(48,96%,53%,.25);">
+      <p class="mb-1 fw-semibold" style="font-size:.82rem;color:var(--ay-secondary);">
+        💡 ¿Cómo funciona?
+      </p>
+      <ul class="mb-0" style="font-size:.78rem;color:var(--ay-text-muted);padding-left:1.1rem;line-height:1.8;">
+        <li>Haz clic en un día del calendario para seleccionarlo.</li>
+        <li>Luego elige la hora de inicio y agrega el slot.</li>
+        <li>Necesitas al menos 3 slots para publicar tu disponibilidad.</li>
+        <li>Los slots reservados no se pueden eliminar.</li>
+      </ul>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- ── State A: No active block ── -->
+  <div class="col-12">
+    <div class="card" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);">
+      <div class="card-body p-5 text-center">
+        <div style="font-size:3rem;margin-bottom:1rem;">📅</div>
+        <h5 class="fw-bold mb-2" style="font-family:var(--font-display);">Sin bloque activo</h5>
+        <p style="color:var(--ay-text-muted);font-size:.875rem;max-width:400px;margin:0 auto 1.5rem;">
+          Crea un bloque de disponibilidad de 14 días para empezar a recibir solicitudes de clases.
+          El bloque comienza hoy y no puedes elegir la fecha de inicio.
+        </p>
+        <form method="post" action="{% url 'tutor_availability_create_block' %}">
+          {% csrf_token %}
+          <button type="submit"
+                  class="btn fw-semibold"
+                  style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;border-radius:var(--radius-sm);padding:.7rem 2rem;">
+            ➕ Crear bloque de disponibilidad
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'academicTutoring/js/tutor_availability.js' %}"></script>
+{% endblock %}

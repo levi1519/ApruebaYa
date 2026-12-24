@@ -1,0 +1,284 @@
+{% extends "dashboard_student.html" %}
+{% load static %}
+
+{% block page_title %}Buscar Tutor{% endblock %}
+
+{% block content %}
+
+<!-- Encabezado -->
+<div class="mb-5">
+  <h2 class="fw-bold mb-2" style="font-family:var(--font-display);font-size:2rem;color:var(--ay-text);">
+    Encuentra tu Tutor Perfecto
+  </h2>
+  <p style="color:var(--ay-text-muted);font-size:1.1rem;">
+    {% if client_city %}
+      Mostrando tutores priorizados para tu país: {{ client_city }}
+    {% else %}
+      Encuentra tu tutor ideal
+    {% endif %}
+  </p>
+</div>
+
+<!-- Buscador y filtros -->
+<!-- Sticky below the 56px .ay-topbar; z-index kept under the topbar's 1030 -->
+<div class="card mb-5" style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);position:sticky;top:56px;z-index:1020;">
+  <div class="card-body p-4">
+    <form method="get" class="row g-3" id="search-form">
+      <div class="col-lg-2">
+        <label for="province-select" class="form-label fw-semibold" style="color:var(--ay-text);font-size:0.9rem;">
+          Provincia
+        </label>
+        <select name="province" class="form-select" id="province-select"
+                style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);">
+          <option value="">Todas las provincias</option>
+          {% for province, cities in ecuador_provinces %}
+            <option value="{{ province }}"
+                    {% if province_filter == province %}selected{% endif %}>
+              {{ province }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-lg-2">
+        <label for="city-select" class="form-label fw-semibold" style="color:var(--ay-text);font-size:0.9rem;">
+          Ciudad
+        </label>
+        <select name="city" class="form-select" id="city-select"
+                style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);">
+          <option value="">Todas las ciudades</option>
+          {% for province, cities in ecuador_provinces %}
+            {% if province_filter == province %}
+              {% for city in cities %}
+                <option value="{{ city }}"
+                        {% if city_filter == city %}selected{% endif %}>
+                  {{ city }}
+                </option>
+              {% endfor %}
+            {% endif %}
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-lg-2">
+        <label for="area-select" class="form-label fw-semibold" style="color:var(--ay-text);font-size:0.9rem;">
+          Área
+        </label>
+        <select name="knowledge_area" class="form-select" id="area-select"
+                style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);">
+          <option value="">Todas las áreas</option>
+          {% for area in knowledge_areas %}
+            <option value="{{ area.slug }}"
+                    {% if knowledge_area_filter == area.slug %}selected{% endif %}>
+              {{ area.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-lg-2">
+        <label for="subject-select" class="form-label fw-semibold" style="color:var(--ay-text);font-size:0.9rem;">
+          Materia
+        </label>
+        <select name="subject" class="form-select" id="subject-select"
+                style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);">
+          <option value="">Todas las materias</option>
+        </select>
+      </div>
+
+      <div class="col-lg-2">
+        <label for="search-input" class="form-label fw-semibold" style="color:var(--ay-text);font-size:0.9rem;">
+          Nombre
+        </label>
+        <input type="text" name="search" class="form-control" id="search-input"
+               placeholder="Buscar..."
+               value="{{ search_query }}"
+               style="background:var(--ay-surface-2);border:1px solid var(--ay-border);color:var(--ay-text);border-radius:var(--radius-sm);">
+      </div>
+
+      <div class="col-lg-2 d-flex align-items-end">
+        <button type="submit" class="btn w-100 fw-semibold"
+                style="background:var(--ay-primary);color:#fff;border:none;border-radius:var(--radius-sm);padding:0.6rem 1rem;">
+          Buscar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Grid de tutores — scrolls on its own so the sticky filter stays in view -->
+<div class="row g-4 mb-5" style="max-height:calc(100vh - 200px);overflow-y:auto;">
+  {% for tutor in tutors %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100"
+         role="link"
+         aria-label="Ver perfil de {{ tutor.user.name }}"
+         onclick="window.location='{% url 'tutor_public_profile' tutor.user.id %}'"
+         style="background:var(--ay-surface);border:1px solid var(--ay-border);border-radius:var(--radius);overflow:hidden;transition:all 0.3s ease;cursor:pointer;"
+         onmouseover="this.style.boxShadow='0 20px 40px rgba(0,0,0,0.3)';this.style.transform='translateY(-5px)';"
+         onmouseout="this.style.boxShadow='none';this.style.transform='translateY(0)';">
+
+      <div class="card-body d-flex flex-column h-100">
+
+        <!-- Avatar y nombre -->
+        <div class="d-flex align-items-center gap-3 mb-3">
+          {% if tutor.avatar %}
+            <img src="{{ tutor.avatar.url }}"
+                 style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--ay-primary);flex-shrink:0;"
+                 alt="Avatar">
+          {% else %}
+            <div style="width:56px;height:56px;border-radius:50%;background:var(--ay-primary-20);display:flex;align-items:center;justify-content:center;color:var(--ay-primary);font-weight:700;font-size:1.4rem;flex-shrink:0;">
+              {{ tutor.user.name|slice:":1"|upper }}
+            </div>
+          {% endif %}
+          <div>
+            <h5 class="mb-0 fw-bold" style="color:var(--ay-text);font-size:1rem;">{{ tutor.user.name }}</h5>
+            {% if tutor.headline %}
+              <p class="mb-0" style="color:var(--ay-primary);font-size:0.8rem;font-weight:500;">
+                {{ tutor.headline }}
+              </p>
+            {% endif %}
+            <p class="mb-0" style="color:var(--ay-text-muted);font-size:0.85rem;">
+              📍 {{ tutor.city }}, {{ tutor.country }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Contenido flexible -->
+        <div class="flex-grow-1">
+
+          <!-- Materias -->
+          {% if tutor.subjects_taught.all %}
+          <div class="mb-3">
+            <p style="color:var(--ay-text-muted);font-size:0.85rem;font-weight:600;margin-bottom:0.5rem;">📚 Materias:</p>
+            <div class="d-flex flex-wrap gap-1">
+              {% for subject in tutor.subjects_taught.all %}
+                <span class="badge rounded-pill px-2 py-1"
+                      style="background:var(--ay-primary-20);color:var(--ay-primary);border:1px solid var(--ay-primary);font-size:0.75rem;">
+                  {{ subject.name }}
+                </span>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Tarifa -->
+          {% if tutor.hourly_rate %}
+          <div class="mb-2">
+            <p style="color:var(--ay-text-muted);font-size:0.85rem;">
+              <strong style="color:var(--ay-secondary);">💰 ${{ tutor.hourly_rate }}/hora</strong>
+            </p>
+          </div>
+          {% endif %}
+
+          <!-- LinkedIn -->
+          {% if tutor.linkedin_url %}
+          <div class="mb-2">
+            <a href="{{ tutor.linkedin_url }}" target="_blank"
+               onclick="event.stopPropagation()"
+               style="color:var(--ay-accent);font-size:0.9rem;text-decoration:none;">
+              🔗 Ver LinkedIn
+            </a>
+          </div>
+          {% endif %}
+
+          <!-- Bio -->
+          {% if tutor.bio %}
+          <p style="color:var(--ay-text-muted);font-size:0.85rem;margin-bottom:0;">
+            {{ tutor.bio|truncatewords:15 }}
+          </p>
+          {% endif %}
+
+        </div>
+
+        <!-- Botones (siempre abajo) -->
+        <div class="mt-3 pt-3 d-flex gap-2" style="border-top:1px solid var(--ay-border);">
+          <a href="{% url 'tutor_public_profile' tutor.user.id %}"
+             onclick="event.stopPropagation()"
+             class="btn fw-semibold flex-fill"
+             style="background:var(--ay-surface-2);color:var(--ay-text);border:1px solid var(--ay-border);border-radius:var(--radius-sm);padding:0.6rem;font-size:0.85rem;">
+            Ver perfil
+          </a>
+          <a href="{% url 'request_session' tutor.user.id %}"
+             onclick="event.stopPropagation()"
+             class="btn fw-semibold flex-fill"
+             style="background:var(--ay-primary);color:#fff;border:none;border-radius:var(--radius-sm);padding:0.6rem;font-size:0.85rem;">
+            Solicitar Clase
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  {% empty %}
+  <div class="col-12">
+    <div class="text-center py-5" style="background:var(--ay-surface-2);border:1px solid var(--ay-border);border-radius:var(--radius);">
+      <h4 style="color:var(--ay-text);">No se encontraron tutores</h4>
+      <p style="color:var(--ay-text-muted);">Intenta ajustar tus filtros de búsqueda</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Paginación -->
+{% if is_paginated %}
+<nav aria-label="Paginación" class="d-flex justify-content-center">
+  <ul class="pagination">
+    {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if province_filter %}&province={{ province_filter }}{% endif %}{% if city_filter %}&city={{ city_filter }}{% endif %}"
+           style="color:var(--ay-primary);border-color:var(--ay-border);">
+          &laquo; Anterior
+        </a>
+      </li>
+    {% endif %}
+
+    {% for num in paginator.page_range %}
+      {% if num == page_obj.number %}
+        <li class="page-item active">
+          <span class="page-link" style="background:var(--ay-primary);border-color:var(--ay-primary);">{{ num }}</span>
+        </li>
+      {% else %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if province_filter %}&province={{ province_filter }}{% endif %}{% if city_filter %}&city={{ city_filter }}{% endif %}"
+             style="color:var(--ay-primary);border-color:var(--ay-border);">
+            {{ num }}
+          </a>
+        </li>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if province_filter %}&province={{ province_filter }}{% endif %}{% if city_filter %}&city={{ city_filter }}{% endif %}"
+           style="color:var(--ay-primary);border-color:var(--ay-border);">
+          Siguiente &raquo;
+        </a>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.TUTOR_SELECTION_CONFIG = {
+    provinceCities: {
+      {% for province, cities in ecuador_provinces %}
+        "{{ province }}": [{% for city in cities %}"{{ city }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+      {% endfor %}
+    },
+    areaSubjects: {
+      {% for area in knowledge_areas %}
+        "{{ area.slug }}": [{% for s in area.subjects.all %}"{{ s.name }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+      {% endfor %}
+    },
+    cityFilter: '{{ city_filter|escapejs }}',
+    subjectFilter: '{{ subject_filter|escapejs }}'
+  };
+</script>
+<script src="{% static 'academicTutoring/js/tutor_selection.js' %}"></script>
+{% endblock %}

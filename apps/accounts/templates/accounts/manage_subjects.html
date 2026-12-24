@@ -1,0 +1,143 @@
+{% extends "dashboard_tutor.html" %}
+{% load static %}
+
+{% block page_title %}Mis Materias{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h4 class="fw-bold mb-4" style="font-family:var(--font-display);">📚 Gestionar Mis Materias</h4>
+
+    <div class="p-3 rounded-3 mb-4"
+         style="background:var(--ay-secondary-20);border-left:4px solid var(--ay-secondary);">
+      <h6 class="fw-bold mb-1" style="color:var(--ay-secondary);">¿Por qué es importante?</h6>
+      <p class="mb-0" style="font-size:0.875rem;color:var(--ay-text-muted);">
+        Las materias que selecciones determinarán en qué búsquedas aparecerás.
+        Los estudiantes podrán encontrarte cuando busquen tutores para estas materias.
+      </p>
+    </div>
+
+    {% if editing %}
+    <div class="p-4 rounded-3" style="background:var(--ay-surface);border:1px solid var(--ay-border);">
+      <form method="post" action="{% url 'manage_subjects' %}">
+        {% csrf_token %}
+
+        {% if form.subjects_taught.errors %}
+          <div class="mb-3 p-3 rounded-2"
+               style="background:hsla(0,84%,60%,0.1);border:1px solid var(--ay-danger);font-size:0.85rem;color:var(--ay-danger);">
+            {{ form.subjects_taught.errors }}
+          </div>
+        {% endif %}
+
+        <h6 class="fw-bold mb-3">Selecciona tus materias:</h6>
+
+        {% if subjects_by_area %}
+          <div class="accordion mb-4" id="subjectsAccordion" style="max-height:420px;overflow-y:auto;">
+            {% for area_name, area_subjects in subjects_by_area.items %}
+            <div class="accordion-item mb-2"
+                 style="background:var(--ay-surface-2);border:1px solid var(--ay-border);border-radius:var(--radius-sm);overflow:hidden;">
+              <h2 class="accordion-header" id="heading_{{ forloop.counter }}">
+                <button class="accordion-button collapsed fw-semibold" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#collapse_{{ forloop.counter }}"
+                        style="background:var(--ay-surface-2);color:var(--ay-secondary);font-size:0.9rem;">
+                  {{ area_name }}
+                  <span class="badge ms-2 rounded-pill"
+                        style="background:var(--ay-secondary);color:hsl(222,47%,6%);">
+                    {{ area_subjects|length }}
+                  </span>
+                </button>
+              </h2>
+              <div id="collapse_{{ forloop.counter }}" class="accordion-collapse collapse">
+                <div class="accordion-body" style="max-height:250px;overflow-y:auto;">
+                  <div class="row g-2">
+                    {% for subject in area_subjects %}
+                    <div class="col-md-6">
+                      <div class="form-check p-3 rounded-3"
+                           style="background:var(--ay-surface);border:1px solid var(--ay-border);transition:all 0.2s ease;cursor:pointer;"
+                           onmouseover="this.style.background='rgba(108,99,255,0.1)'; this.style.borderColor='var(--ay-primary)';"
+                           onmouseout="this.style.background='var(--ay-surface)'; this.style.borderColor='var(--ay-border)';">
+                        <input class="form-check-input" type="checkbox"
+                               name="subjects_taught"
+                               value="{{ subject.id }}"
+                               id="subject_{{ subject.id }}"
+                               {% if subject.id in form.subjects_taught.value or subject.id|stringformat:"s" in form.subjects_taught.value %}checked{% endif %}>
+                        <label class="form-check-label" for="subject_{{ subject.id }}"
+                               style="color:var(--ay-text);font-size:0.875rem;cursor:pointer;">
+                          {{ subject.name }}
+                        </label>
+                      </div>
+                    </div>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="alert" style="background:hsla(48,96%,53%,0.1);border:1px solid var(--ay-secondary);color:var(--ay-secondary);">
+            No hay materias disponibles.
+          </div>
+        {% endif %}
+
+        <div class="d-flex gap-3 justify-content-end">
+          <a href="{% url 'manage_subjects' %}" class="btn"
+             style="background:var(--ay-surface-2);color:var(--ay-text);border:1px solid var(--ay-border);border-radius:var(--radius-sm);">
+            Cancelar
+          </a>
+          <button type="submit" class="btn fw-semibold"
+                  style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;border-radius:var(--radius-sm);">
+            💾 Guardar Materias
+          </button>
+        </div>
+      </form>
+    </div>
+
+    {% else %}
+    <div class="p-4 rounded-3" style="background:var(--ay-surface);border:1px solid var(--ay-border);">
+      <h6 class="fw-bold mb-3">Tus materias actuales:</h6>
+      {% if profile.subjects_taught.all %}
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          {% for subject in profile.subjects_taught.all %}
+            <span class="badge rounded-pill px-3 py-2"
+                  style="background:var(--ay-secondary-20);color:var(--ay-secondary);border:1px solid var(--ay-secondary);font-size:0.85rem;">
+              {{ subject.name }}
+            </span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="p-3 rounded-2 mb-3"
+             style="background:var(--ay-surface-2);border:1px solid var(--ay-border);">
+          <p class="mb-0" style="color:var(--ay-text-muted);font-size:0.875rem;">
+            ℹ️ Aún no has seleccionado ninguna materia.
+          </p>
+        </div>
+      {% endif %}
+      <a href="?edit=1" class="btn fw-semibold"
+         style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;border-radius:var(--radius-sm);">
+        ✏️ Editar Materias
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Make the whole subject card clickable. Clicks on the checkbox or label
+  // toggle natively, so skip those to avoid a double-toggle. Scoped to the
+  // accordion so no unrelated .form-check on the page is affected.
+  document.querySelectorAll('#subjectsAccordion .form-check').forEach(function(card) {
+    card.addEventListener('click', function(e) {
+      if (e.target.closest('input, label')) return;
+      var cb = card.querySelector('input[name="subjects_taught"]');
+      cb.checked = !cb.checked;
+    });
+  });
+</script>
+{% endblock %}

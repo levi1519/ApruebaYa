@@ -1,0 +1,17 @@
+{% extends "admin/change_form.html" %}
+
+{% block submit_buttons_bottom %}
+{{ block.super }}
+<div class="submit-row">
+  {% if tutor_is_banned %}
+    <input type="submit" name="_unban_tutor" value="Levantar baneo del tutor">
+  {% else %}
+    <input type="submit" name="_ban_tutor" value="Banear tutor">
+  {% endif %}
+  {% if student_is_banned %}
+    <input type="submit" name="_unban_student" value="Levantar baneo del estudiante">
+  {% else %}
+    <input type="submit" name="_ban_student" value="Banear estudiante">
+  {% endif %}
+</div>
+{% endblock %}

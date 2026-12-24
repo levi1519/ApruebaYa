@@ -1,0 +1,53 @@
+.form-control, .form-select {
+  background-color: var(--ay-surface-2) !important;
+  border-color: var(--ay-border) !important;
+  color: var(--ay-text) !important;
+}
+.form-control::placeholder { color: var(--ay-text-muted) !important; }
+.form-control:focus, .form-select:focus {
+  background-color: var(--ay-surface-2) !important;
+  border-color: var(--ay-primary) !important;
+  color: var(--ay-text) !important;
+  box-shadow: 0 0 0 3px hsla(217,91%,60%,0.15) !important;
+}
+.form-select:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* ── Estado de fechas: disponible vs ocupado ── */
+.date-status-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  display: inline-block; margin-left: 6px; vertical-align: middle;
+}
+.dot-free { background: #43D9AD; }
+.dot-full { background: var(--ay-danger); }
+
+.date-btn-available {
+  border-color: var(--ay-accent) !important;
+  color: var(--ay-text) !important;
+  background: transparent;
+}
+.date-btn-available:hover {
+  background: var(--ay-accent) !important;
+  color: #fff !important;
+}
+.date-btn-available.active {
+  background: var(--ay-accent) !important;
+  color: #fff !important;
+  border-color: var(--ay-accent) !important;
+}
+.date-btn-full {
+  opacity: .5;
+  cursor: not-allowed !important;
+  border-color: var(--ay-border) !important;
+  color: var(--ay-text-muted) !important;
+  background: var(--ay-surface-2) !important;
+}
+
+.availability-legend {
+  display: flex; gap: 1.25rem; flex-wrap: wrap;
+  font-size: .8rem; color: var(--ay-text-muted);
+  margin-top: .5rem;
+}
+.availability-legend span { display: flex; align-items: center; }

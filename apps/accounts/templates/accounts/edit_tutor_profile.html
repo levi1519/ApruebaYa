@@ -1,0 +1,141 @@
+{% extends "dashboard_tutor.html" %}
+{% load static %}
+
+{% block page_title %}Editar Perfil{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h4 class="fw-bold mb-4" style="font-family:var(--font-display);">✏️ Editar Mi Perfil de Tutor</h4>
+
+    <div class="p-4 rounded-3" style="background:var(--ay-surface);border:1px solid var(--ay-border);">
+      <form method="post" novalidate enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.errors %}
+        <div class="mb-3 p-3" style="background:hsla(0,84%,60%,0.1);border:1px solid var(--ay-danger);border-radius:var(--radius-sm);font-size:0.8rem;">
+          <strong style="color:var(--ay-danger);">⚠️ Corrige los siguientes errores:</strong>
+          <ul class="mb-0 mt-2" style="color:var(--ay-danger);padding-left:1.2rem;">
+            {% if form.email.errors %}<li><strong>Correo:</strong> {{ form.email.errors|join:", " }}</li>{% endif %}
+            {% if form.phone_number.errors %}<li><strong>Teléfono:</strong> {{ form.phone_number.errors|join:", " }}</li>{% endif %}
+            {% if form.bio.errors %}<li><strong>Biografía:</strong> {{ form.bio.errors|join:", " }}</li>{% endif %}
+            {% if form.experience.errors %}<li><strong>Experiencia:</strong> {{ form.experience.errors|join:", " }}</li>{% endif %}
+            {% if form.hourly_rate.errors %}<li><strong>Tarifa:</strong> {{ form.hourly_rate.errors|join:", " }}</li>{% endif %}
+            {% if form.linkedin_url.errors %}<li><strong>LinkedIn:</strong> {{ form.linkedin_url.errors|join:", " }}</li>{% endif %}
+            {% if form.avatar.errors %}<li><strong>Foto de perfil:</strong> {{ form.avatar.errors|join:", " }}</li>{% endif %}
+            {% if form.non_field_errors %}<li>{{ form.non_field_errors|join:", " }}</li>{% endif %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <div class="mb-3">
+          <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.email.label }}</label>
+          {{ form.email }}
+          {% if form.email.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.email.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.current_password.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.current_password.label }}</label>
+          {{ form.current_password }}
+          <small style="color:var(--ay-text-muted);font-size:0.78rem;">{{ form.current_password.help_text }}</small>
+          {% if form.current_password.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.current_password.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.cedula.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.cedula.label }}</label>
+          <div style="opacity:0.7;">
+            {{ form.cedula }}
+          </div>
+          <small style="color:var(--ay-text-muted);font-size:0.78rem;">{{ form.cedula.help_text }}</small>
+          {% if form.cedula.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.cedula.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.phone_number.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.phone_number.label }} <span style="color:var(--ay-danger);">*</span></label>
+          {{ form.phone_number }}
+          <small style="color:var(--ay-text-muted);font-size:0.78rem;">{{ form.phone_number.help_text }}</small>
+          {% if form.phone_number.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.phone_number.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.bio.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.bio.label }}</label>
+          {{ form.bio }}
+          {% if form.bio.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.bio.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.experience.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.experience.label }}</label>
+          {{ form.experience }}
+          {% if form.experience.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.experience.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.hourly_rate.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.hourly_rate.label }}</label>
+          {{ form.hourly_rate }}
+          <small style="color:var(--ay-text-muted);font-size:0.78rem;">{{ form.hourly_rate.help_text }}</small>
+          {% if form.hourly_rate.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.hourly_rate.errors }}</div>{% endif %}
+          {% if profile.hourly_rate_updated_at %}
+          <div class="mt-2 p-2 rounded-2"
+               style="background:hsla(48,96%,53%,0.08);border-left:3px solid var(--ay-secondary);">
+            <small style="color:var(--ay-secondary);">
+              ⏱ Tarifa establecida el {{ profile.hourly_rate_updated_at|date:"d/m/Y" }}.
+              {% if profile.hourly_rate %}
+                Puedes modificarla en <strong>{{ profile.days_until_rate_change }} día(s)</strong>.
+              {% endif %}
+            </small>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.linkedin_url.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">{{ form.linkedin_url.label }}</label>
+          {{ form.linkedin_url }}
+          <small style="color:var(--ay-text-muted);font-size:0.78rem;">{{ form.linkedin_url.help_text }}</small>
+          {% if form.linkedin_url.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.linkedin_url.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.avatar.id_for_label }}" class="form-label fw-semibold" style="font-size:0.875rem;">Foto de Perfil</label>
+          {{ form.avatar }}
+          <small style="color:var(--ay-text-muted);font-size:0.78rem;">JPG, PNG · Máx 5MB</small>
+          {% if form.avatar.errors %}<div style="font-size:0.8rem;color:var(--ay-danger);margin-top:4px;">{{ form.avatar.errors }}</div>{% endif %}
+          <div class="mt-2 p-3 rounded-2" style="background:var(--ay-secondary-20);border:1px solid var(--ay-secondary);">
+            <p style="font-size:0.78rem;color:var(--ay-text-muted);margin-bottom:8px;">Vista previa actual:</p>
+            {% if profile.avatar %}
+              <img src="{{ profile.avatar.url }}" alt="Avatar"
+                   style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid var(--ay-secondary);">
+              {% if not config.require_tutor_photo %}
+              <div class="mt-2">
+                {{ form.remove_avatar }}
+                <label for="{{ form.remove_avatar.id_for_label }}" style="font-size:0.8rem;color:var(--ay-danger);cursor:pointer;margin-left:4px;">
+                  Eliminar foto actual
+                </label>
+              </div>
+              {% endif %}
+            {% else %}
+              <div style="width:80px;height:80px;border-radius:50%;background:var(--ay-secondary);display:flex;align-items:center;justify-content:center;color:hsl(222,47%,6%);font-size:1.8rem;font-weight:700;">
+                {{ user.name|slice:":1"|upper }}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <hr style="border-color:var(--ay-border);">
+
+        <div class="d-flex justify-content-between mt-4">
+          <a href="{% url 'user_profile' %}" class="btn"
+             style="background:var(--ay-surface-2);color:var(--ay-text);border:1px solid var(--ay-border);border-radius:var(--radius-sm);">
+            ← Cancelar
+          </a>
+          <button type="submit" class="btn fw-bold"
+                  style="background:var(--ay-secondary);color:hsl(222,47%,6%);border:none;border-radius:var(--radius-sm);padding:0.6rem 2rem;">
+            💾 Guardar Cambios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
